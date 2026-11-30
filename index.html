@@ -3917,7 +3917,7 @@ function kArtLoad(){
   var hero=view.querySelector('.home .hero');
   var bl=view.querySelector('.home .k-blimp');if(bl&&hero){bl.onload=function(){if(document.body.contains(hero))bl.hidden=false};bl.src=KBLIMP}
   var lg=view.querySelector('.home .k-logo');if(lg&&hero){lg.onload=function(){if(!document.body.contains(hero))return;lg.alt=(S.lang==='en'?'Lightning – Car Kingdom':'Tia Chớp – Vương Quốc Xe Cộ');lg.hidden=false;hero.classList.add('k-logo-art')};lg.src=KLOGO}
-  if(hero){var hi=new Image();hi.onload=function(){if(!document.body.contains(hero))return;hero.style.setProperty('--hbg','url("'+KHERO+'")');hero.classList.add('k-hero-art')};hi.src=KHERO}
+  if(hero){var hi=new Image();hi.onload=function(){if(!document.body.contains(hero))return;hero.style.setProperty('--hbg','url("'+KHERO+'")');hero.classList.add('k-hero-art');if(!S.runStarted)S.runStarted=1,setTimeout(mascotRun,80)};hi.src=KHERO}
   [].forEach.call(view.querySelectorAll('.tile.k-small'),function(el){
     var u=KBGS[KSMALL[el.getAttribute('data-mode')]||'meadow'],im=new Image();
     im.onload=function(){if(!document.body.contains(el))return;el.style.setProperty('--kbg','url("'+u+'")');el.classList.add('k-art-s')};im.src=u;
@@ -3948,6 +3948,27 @@ function mascotHTML(){
   return (S.mday===todayStr()?'<div class="bubble2 mission done">✅ '+nm+': xong nhiệm vụ rồi, giỏi quá!<small>Mission complete, great job!</small></div>'
     :'<button class="bubble2 mission" data-mode="'+todayMission()[0]+'">⭐ '+nm+' nhờ bé: '+todayMission()[1]+'<small>'+nm+' asks you to '+todayMission()[2]+'</small></button>')
     +'<img class="rk carimg" data-who="'+who+'" src="'+MASCOTS[who][1]+'" alt="'+nm+'" draggable="false">';
+}
+/* McQueen và các bạn chạy từ cổng lâu đài xuống theo đường đua, nhỏ rồi to dần tới chỗ đứng */
+function mascotRun(){
+  var mc=$('.home .mascot'),hero=$('.home .hero'),im=mc&&mc.querySelector('img.carimg');
+  if(!im||!hero||reduce||!im.animate)return;
+  var tk=im._runTk=(S.runTk=(S.runTk||0)+1);
+  function go(){
+    if(im._runTk!==tk||!document.body.contains(im))return;
+    var hr=hero.getBoundingClientRect(),ir=im.getBoundingClientRect();if(!ir.width||!hr.width)return;
+    var fx=ir.left+ir.width/2,fy=ir.bottom,P=function(px,py){return [hr.left+hr.width*px,hr.top+hr.height*py]};
+    var pts=[P(.74,.47),P(.66,.56),P(.55,.66),P(.42,.74),[fx,fy]],sc=[.1,.2,.38,.68,1],tilt=[-6,-9,-6,-2,0];
+    var kf=pts.map(function(q,i){return {offset:[0,.25,.5,.78,1][i],opacity:i?1:0,transform:'translate('+(q[0]-fx)+'px,'+(q[1]-fy)+'px) scale('+sc[i]+') rotate('+tilt[i]+'deg)'}});
+    kf.splice(1,0,{offset:.06,opacity:1,transform:kf[0].transform});
+    var a=im.animate(kf,{duration:2600,easing:'cubic-bezier(.35,.05,.25,1)'});
+    im.style.opacity='';
+    /* nhún nhẹ như đang chạy trên đường */
+    var bob=im.animate([{translate:'0 0'},{translate:'0 -5px'},{translate:'0 0'}],{duration:260,iterations:10});
+    a.onfinish=function(){bob.cancel()};
+  }
+  im.style.opacity='0';
+  if(im.complete&&im.naturalWidth)go();else{im.onload=go;setTimeout(function(){if(im.style.opacity==='0'){im.style.opacity=''}},3000)}
 }
 function mascotSwap(){
   var mc=$('.home .mascot');if(!mc)return;
@@ -3982,7 +4003,7 @@ function showHome(){pfsExit();
     +'<nav class="k-nav" aria-label="Điều hướng"><button data-act="home"><span><img src="img/nav-home.webp" alt="" draggable="false"></span>'+ (S.lang==='en'?'Home':'Trang chủ')+'</button><button data-mode="mix"><span><img src="img/nav-game.webp" alt="" draggable="false"></span>'+(S.lang==='en'?'Play':'Trò chơi')+'</button><button data-act="kingdomExplore"><span><img src="img/nav-map.webp" alt="" draggable="false"></span>'+(S.lang==='en'?'Explore':'Khám phá')+'</button><button data-act="album"><span><img src="img/nav-trophy.webp" alt="" draggable="false"></span>'+(S.lang==='en'?'Rewards':'Thành tích')+'</button><button data-mode="drive"><span><img src="img/nav-garage.webp" alt="" draggable="false"></span>'+(S.lang==='en'?'Garage':'Gara của bé')+'</button></nav>'
     +'<p class="vnote" id="voiceNote" hidden>Nếu máy không đọc được tiếng Việt, ba mẹ hãy cài giọng đọc tiếng Việt trong phần cài đặt của thiết bị.</p>'
     +'</section>';
-  kArtLoad();checkNote();setTimeout(updApply,500);
+  S.runStarted=0;kArtLoad();setTimeout(function(){if(!S.runStarted&&$('.home .mascot')){S.runStarted=1;mascotRun()}},1600);checkNote();setTimeout(updApply,500);
   clearInterval(mascotTimer);mascotTimer=setInterval(function(){if(!$('.home .mascot')){clearInterval(mascotTimer);return}mascotSwap()},20000);
   [].forEach.call(view.querySelectorAll('.home .tile .glyph'),function(g,i){g.style.animationDelay=(1.5+i*0.9)+'s'});
 }
@@ -6621,7 +6642,7 @@ view.addEventListener('click',function(e){
   var db=t.closest('[data-dbg]');if(db){showDraw(+db.getAttribute('data-dbg'));return}
   var pp=t.closest('[data-pic]');if(pp){showPaint(+pp.getAttribute('data-pic'));return}
   var rg=t.closest('.rg');if(rg&&S.mode==='paint'){paintFill(rg);return}
-  var mc=t.closest('.mascot');if(mc&&!t.closest('.bubble2')){mascotNext();mc.innerHTML=mascotHTML();rookieHi(mc);return}
+  var mc=t.closest('.mascot');if(mc&&!t.closest('.bubble2')){mascotNext();mc.innerHTML=mascotHTML();rookieHi(mc);mascotRun();return}
   var m=t.closest('[data-mode]');if(m){sfx('pop');startGame(m.getAttribute('data-mode'));return}
   var act=t.closest('[data-act]');
   if(act){

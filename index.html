@@ -3963,8 +3963,8 @@ function mascotRun(){
     var hr=hero.getBoundingClientRect(),ir=im.getBoundingClientRect();if(!ir.width||!hr.width)return;
     var fx=ir.left+ir.width/2,fy=ir.bottom,P=function(px,py){return [hr.left+hr.width*px,hr.top+hr.height*py]};
     /* đi theo một đường cong từ cổng lâu đài tới chỗ đứng; càng gần càng to (phối cảnh), không xoay, không nảy */
-    /* các điểm bánh xe chạm đường, đo theo ảnh nền: cửa lâu đài → dọc mép đường trong khúc cua (vạch trắng đứt) → chỗ đứng */
-    var W=[P(.81,.555),P(.66,.595),P(.50,.625),P(.37,.675),P(.33,.76),[fx,fy]],kf=[],N=56,pr=[];
+    /* các điểm bánh xe chạm đường, đo theo ảnh nền: cửa lâu đài → xuôi theo mặt đường về phía người xem → vòng cua trái → chỗ đứng */
+    var W=[P(.81,.55),P(.775,.595),P(.70,.66),P(.58,.74),P(.44,.84),[fx,fy]],kf=[],N=56,pr=[];
     function CR(p0,p1,p2,p3,t){var t2=t*t,t3=t2*t;return [0,1].map(function(k){return .5*((2*p1[k])+(-p0[k]+p2[k])*t+(2*p0[k]-5*p1[k]+4*p2[k]-p3[k])*t2+(-p0[k]+3*p1[k]-3*p2[k]+p3[k])*t3)})}
     function B(u){var n=W.length-1,f=Math.min(n-1e-6,u*n),i=Math.floor(f);return CR(W[Math.max(0,i-1)],W[i],W[i+1],W[Math.min(n,i+2)],f-i)}
     var y0=W[0][1],y1=fy;

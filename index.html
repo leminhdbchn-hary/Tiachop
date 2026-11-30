@@ -1306,6 +1306,8 @@ main{background:linear-gradient(160deg,#c4d4ff,#ada5e4);border:2px solid #f4f4ff
 .home .mascot{z-index:9}
 .home .hero .sign-p{display:none!important}
 .k-dust{position:absolute;z-index:8;border-radius:50%;pointer-events:none;background:radial-gradient(circle,#fffffff0 0,#e8ecf8cc 55%,#ffffff00 72%)}
+.home .k-spidey{position:absolute;z-index:10;height:auto;pointer-events:none;filter:drop-shadow(0 4px 3px #0003);user-select:none;-webkit-user-drag:none}
+.home .k-spidey.landed{pointer-events:auto;cursor:pointer}
 </style>
 </head>
 <body>
@@ -3973,10 +3975,59 @@ function carFoot(im){
   }catch(e){}
   return _foot[k]=r;
 }
+/* Người Nhện ngồi trên nóc McQueen chạy ra, xe dừng thì bật nhảy lộn vòng và tiếp đất cạnh xe */
+var SPIDEY={crouch:'img/spidey-crouch.webp',jump:'img/spidey-jump.webp'};
+function spideyRide(hero,car){
+  var el=document.createElement('img');el.className='k-spidey';el.alt='';el.draggable=false;el.src=SPIDEY.crouch;
+  new Image().src=SPIDEY.jump;
+  hero.appendChild(el);
+  var on=true,raf=0,CR=215/360;
+  /* bám theo nóc xe: điểm chân ở 62% bề ngang, 7% từ đỉnh ảnh xe; rộng 40% bề ngang xe */
+  function roof(){
+    var r=car.getBoundingClientRect(),h=hero.getBoundingClientRect(),w=r.width*.4;
+    return {x:r.left-h.left+r.width*.62,y:r.top-h.top+r.height*.07,w:w,cw:r.width,r:r,h:h};
+  }
+  function put(x,y,w,ratio){el.style.width=w+'px';el.style.left=(x-w/2)+'px';el.style.top=(y-w*ratio)+'px'}
+  function loop(){if(!on)return;var q=roof();el.style.opacity=getComputedStyle(car).opacity;put(q.x,q.y,q.w,CR);raf=requestAnimationFrame(loop)}
+  loop();
+  function stop(){on=false;cancelAnimationFrame(raf)}
+  function jump(){
+    stop();if(!document.body.contains(el))return;
+    el.style.opacity='';
+    var q=roof(),hw=q.h.width,hh=q.h.height,
+        lw=Math.min(q.cw*.62,hw*.36),lx=Math.min(hw-lw*.55,q.r.right-q.h.left+lw*.45),ly=q.r.bottom-q.h.top-q.r.height*.02,
+        sx=q.x,sy=q.y,jw=q.w*1.25,JR=432/360;
+    el.src=SPIDEY.jump;
+    var N=24,kf=[];
+    for(var i=0;i<=N;i++){
+      var t=i/N,x=sx+(lx-sx)*t,y=sy+(ly-sy)*t-Math.sin(Math.PI*t)*Math.max(60,hh*.28),w=jw+(lw*1.05-jw)*t;
+      kf.push({offset:t,left:(x-w/2)+'px',top:(y-w*JR)+'px',width:w+'px',transform:'rotate('+(-360*t)+'deg)'});
+    }
+    var j=el.animate(kf,{duration:950,easing:'cubic-bezier(.3,.1,.4,1)',fill:'forwards'});
+    j.onfinish=function(){
+      if(!document.body.contains(el))return;
+      j.cancel();el.src=SPIDEY.crouch;
+      /* lưu vị trí theo % để giữ chỗ khi đổi cỡ màn hình */
+      el.style.left=((lx-lw/2)/hw*100)+'%';el.style.width=(lw/hw*100)+'%';el.style.top=((ly-lw*CR)/hh*100)+'%';
+      el.style.transformOrigin='50% 100%';
+      el.animate([{transform:'scale(1.12,.82)'},{transform:'scale(.96,1.06)',offset:.5},{transform:'none'}],{duration:380,easing:'ease-out'});
+      el.classList.add('landed');
+      /* chạm vào Người Nhện: bật nhảy lộn vòng tại chỗ */
+      el.onclick=function(ev){
+        ev.stopPropagation();if(el._busy)return;el._busy=1;el.src=SPIDEY.jump;
+        el.animate([{transform:'none'},{transform:'translateY(-70%) rotate(-180deg)',offset:.5},{transform:'rotate(-360deg)'}],{duration:700,easing:'ease-in-out'}).onfinish=function(){
+          el.src=SPIDEY.crouch;el.animate([{transform:'scale(1.12,.82)'},{transform:'none'}],{duration:260});el._busy=0};
+        sfx('star');
+      };
+    };
+  }
+  return {stop:stop,jump:jump,el:el};
+}
 function mascotRun(){
   var mc=$('.home .mascot'),hero=$('.home .hero'),im=mc&&mc.querySelector('img.carimg');
   if(!im||!hero||reduce||!im.animate)return;
   var tk=im._runTk=(S.runTk=(S.runTk||0)+1);
+  Array.prototype.forEach.call(document.querySelectorAll('.home .k-spidey'),function(e){e.parentNode.removeChild(e)});
   function go(){
     if(im._runTk!==tk||!document.body.contains(im))return;
     im.getAnimations().forEach(function(x){if(x.id==='krun')x.cancel()});
@@ -4017,6 +4068,7 @@ function mascotRun(){
     im.style.transformOrigin=(ft[0]*100).toFixed(2)+'% '+(ft[1]*100).toFixed(2)+'%';
     mc.style.filter='none';
     var a=im.animate(kf,{id:'krun',duration:3200,easing:'cubic-bezier(.5,0,.25,1)'});
+    var sp=mascotWho()==='chop'?spideyRide(hero,im):null;
     im.style.opacity='';
     /* bụi sau bánh xe, sát mặt đường */
     var last=null,dust=setInterval(function(){
@@ -4031,11 +4083,12 @@ function mascotRun(){
     },70);
     function done(){
       clearInterval(dust);mc.style.filter='';
+      if(sp)sp.jump();
       if(!document.body.contains(im))return;
       /* phanh: chúi đầu nhẹ quanh điểm bánh xe rồi nhún lại */
       im.animate([{transform:'none'},{transform:'scale(1.02,.965) rotate(-1.2deg)',offset:.3},{transform:'scale(.995,1.012) rotate(.5deg)',offset:.65},{transform:'none'}],{duration:500,easing:'ease-out'}).onfinish=function(){im.style.transformOrigin='';im.style.animation=''};
     }
-    a.onfinish=done;a.oncancel=function(){clearInterval(dust);mc.style.filter='';im.style.transformOrigin='';im.style.animation=''};
+    a.onfinish=done;a.oncancel=function(){if(sp)sp.stop();clearInterval(dust);mc.style.filter='';im.style.transformOrigin='';im.style.animation=''};
   }
   im.style.opacity='0';
   /* chỉ đo vị trí khi ảnh đã giải mã và bố cục đã ổn định (2 khung hình), nếu không đường chạy bị lệch */

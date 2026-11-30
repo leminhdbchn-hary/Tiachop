@@ -3959,14 +3959,17 @@ function mascotRun(){
     if(im._runTk!==tk||!document.body.contains(im))return;
     var hr=hero.getBoundingClientRect(),ir=im.getBoundingClientRect();if(!ir.width||!hr.width)return;
     var fx=ir.left+ir.width/2,fy=ir.bottom,P=function(px,py){return [hr.left+hr.width*px,hr.top+hr.height*py]};
-    var pts=[P(.74,.47),P(.66,.56),P(.55,.66),P(.42,.74),[fx,fy]],sc=[.1,.2,.38,.68,1],tilt=[-6,-9,-6,-2,0];
-    var kf=pts.map(function(q,i){return {offset:[0,.25,.5,.78,1][i],opacity:i?1:0,transform:'translate('+(q[0]-fx)+'px,'+(q[1]-fy)+'px) scale('+sc[i]+') rotate('+tilt[i]+'deg)'}});
-    kf.splice(1,0,{offset:.06,opacity:1,transform:kf[0].transform});
-    var a=im.animate(kf,{duration:2600,easing:'cubic-bezier(.35,.05,.25,1)'});
+    /* đi theo một đường cong từ cổng lâu đài tới chỗ đứng; càng gần càng to (phối cảnh), không xoay, không nảy */
+    var A=P(.80,.545),C=P(.66,.62),F=[fx,fy],kf=[],N=28;
+    for(var i=0;i<=N;i++){
+      var t=i/N,u=1-t,x=u*u*A[0]+2*u*t*C[0]+t*t*F[0],y=u*u*A[1]+2*u*t*C[1]+t*t*F[1];
+      var sc=.14+.86*Math.pow(t,1.15);
+      kf.push({offset:t,opacity:Math.min(1,t*14),transform:'translate('+(x-fx)+'px,'+(y-fy)+'px) scale('+sc+')'});
+    }
+    var a=im.animate(kf,{duration:2300,easing:'cubic-bezier(.45,.05,.2,1)'});
     im.style.opacity='';
-    /* nhún nhẹ như đang chạy trên đường */
-    var bob=im.animate([{translate:'0 0'},{translate:'0 -5px'},{translate:'0 0'}],{duration:260,iterations:10});
-    a.onfinish=function(){bob.cancel()};
+    /* phanh: thân xe chúi nhẹ về trước rồi nhấc lại */
+    a.onfinish=function(){im.animate([{transform:'scale(1,1)'},{transform:'scale(1.015,.97)',offset:.4},{transform:'scale(1,1)'}],{duration:320})};
   }
   im.style.opacity='0';
   if(im.complete&&im.naturalWidth)go();else{im.onload=go;setTimeout(function(){if(im.style.opacity==='0'){im.style.opacity=''}},3000)}

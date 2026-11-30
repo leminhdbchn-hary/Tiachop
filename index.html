@@ -1305,6 +1305,7 @@ main{background:linear-gradient(160deg,#c4d4ff,#ada5e4);border:2px solid #f4f4ff
 .home .mascot{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr)}
 .home .mascot{z-index:9}
 .home .hero .sign-p{z-index:1!important}
+.k-dust{position:absolute;z-index:8;border-radius:50%;pointer-events:none;background:radial-gradient(circle,#fffffff0 0,#e8ecf8cc 55%,#ffffff00 72%)}
 </style>
 </head>
 <body>
@@ -3974,10 +3975,25 @@ function mascotRun(){
       var d=Math.max(0,Math.min(1,(pi.y-y0)/(y1-y0))),sc=.13+.87*Math.pow(d,1.05);
       kf.push({offset:pi.t,opacity:Math.min(1,pi.t*16),transform:'translate('+(pi.x-fx)+'px,'+(pi.y-fy)+'px) scale('+sc+') rotate('+(lean*(1-pi.t*pi.t))+'deg)'});
     }
-    var a=im.animate(kf,{duration:3200,easing:'cubic-bezier(.4,.05,.25,1)'});
+    var a=im.animate(kf,{duration:3000,easing:'cubic-bezier(.55,0,.2,1)'});
     im.style.opacity='';
-    /* phanh: thân xe chúi nhẹ về trước rồi nhấc lại */
-    a.onfinish=function(){im.animate([{transform:'scale(1,1)'},{transform:'scale(1.015,.97)',offset:.4},{transform:'scale(1,1)'}],{duration:320})};
+    /* rung nhẹ của thân xe khi đang chạy (độ rung nhỏ, nhanh) + chúi đầu khi phanh */
+    var vib=im.animate([{translate:'0 0'},{translate:'0 -1.6px'},{translate:'0 .6px'},{translate:'0 -1px'},{translate:'0 0'}],{duration:150,iterations:Infinity});
+    /* bụi + vệt khói sau xe */
+    var hero0=hero,last=null,dust=setInterval(function(){
+      if(!document.body.contains(im)){clearInterval(dust);return}
+      var r=im.getBoundingClientRect(),h=hero0.getBoundingClientRect();
+      if(last&&Math.abs(r.left-last)<2)return;last=r.left;
+      var d=document.createElement('i');d.className='k-dust';
+      var sz=Math.max(8,r.width*.2);
+      d.style.cssText='left:'+(r.right-h.left-r.width*.08-sz/2)+'px;top:'+(r.bottom-h.top-sz*1.1)+'px;width:'+sz+'px;height:'+sz+'px';
+      hero0.appendChild(d);
+      d.animate([{opacity:.8,transform:'translate(0,0) scale(.6)'},{opacity:0,transform:'translate('+(r.width*.18)+'px,-'+(sz*.9)+'px) scale(2.1)'}],{duration:620,easing:'ease-out'}).onfinish=function(){d.remove()};
+    },70);
+    a.onfinish=function(){
+      clearInterval(dust);vib.cancel();
+      im.animate([{transform:'scale(1,1) rotate(0)',transformOrigin:'50% 100%'},{transform:'scale(1.02,.96) rotate(-1.4deg)',offset:.3,transformOrigin:'50% 100%'},{transform:'scale(.995,1.015) rotate(.6deg)',offset:.65,transformOrigin:'50% 100%'},{transform:'scale(1,1) rotate(0)',transformOrigin:'50% 100%'}],{duration:520,easing:'ease-out'});
+    };
   }
   im.style.opacity='0';
   if(im.complete&&im.naturalWidth)go();else{im.onload=go;setTimeout(function(){if(im.style.opacity==='0'){im.style.opacity=''}},3000)}

@@ -3979,43 +3979,69 @@ function mascotRun(){
   var tk=im._runTk=(S.runTk=(S.runTk||0)+1);
   function go(){
     if(im._runTk!==tk||!document.body.contains(im))return;
-    var hr=hero.getBoundingClientRect(),ir=im.getBoundingClientRect();if(!ir.width||!hr.width)return;
-    var ft=carFoot(im),fx=ir.left+ir.width*ft[0],fy=ir.top+ir.height*ft[1],P=function(px,py){return [hr.left+hr.width*px,hr.top+hr.height*py]};
-    /* đi theo một đường cong từ cổng lâu đài tới chỗ đứng; càng gần càng to (phối cảnh), không xoay, không nảy */
-    /* các điểm bánh xe chạm đường, đo theo ảnh nền: cửa lâu đài → xuôi theo mặt đường về phía người xem → vòng cua trái → chỗ đứng */
-    var W=[P(.81,.55),P(.775,.595),P(.70,.66),P(.58,.74),P(.44,.84),[fx,fy]],kf=[],N=56,pr=[];
+    im.getAnimations().forEach(function(x){if(x.id==='krun')x.cancel()});
+    /* tắt hiệu ứng nhún/lắc của xe trước khi đo, để lấy đúng chỗ đứng thật */
+    mc.classList.remove('hop');im.style.animation='none';
+    var hr=hero.getBoundingClientRect(),ir=im.getBoundingClientRect();if(!ir.width||!hr.width){im.style.animation='';return}
+    /* điểm bánh xe chạm đất của xe ở chỗ đứng; mọi phép phóng to/thu nhỏ đều lấy điểm này làm tâm, nên bánh xe luôn nằm trên đường */
+    var ft=carFoot(im),fx=ir.left+ir.width*ft[0],fy=ir.top+ir.height*ft[1];
+    /* ảnh nền phủ kín khung (cover, căn giữa-trên): đổi toạ độ trong ảnh (0..1) ra toạ độ màn hình cho đúng mọi cỡ máy */
+    var bx=hr.left+hero.clientLeft,by=hr.top+hero.clientTop,bw=hero.clientWidth,bh=hero.clientHeight,ks=Math.max(bw/900,bh/900),dw=900*ks,ox=(bw-dw)/2;
+    function I(u,v){return [bx+ox+u*dw,by+v*dw]}
+    /* tim đường đo trên ảnh nền: miệng cổng lâu đài → xuôi theo vạch giữa đường sang trái → vòng cua → chỗ đứng */
+    var vr=(fy-by)/dw,UV=[[.800,.528],[.765,.550],[.700,.572],[.610,.597],[.490,.617],[.370,.632],[.295,.648],[.275,.674],[.310,.703]],W=[];
+    /* chỉ lấy các điểm còn ở xa hơn chỗ đứng (máy rộng như iPad thì chỗ đứng nằm giữa ảnh) rồi về chỗ đứng */
+    UV.forEach(function(q,i){if(i<2||q[1]<vr-.012)W.push(I(q[0],q[1]))});W.push([fx,fy]);
+    /* kích thước theo phối cảnh: ở cửa lâu đài xe rộng ~7,5% bề ngang ảnh, to dần đều tới cỡ thật ở chỗ đứng */
+    var s0=Math.max(.06,Math.min(.6,.075*dw/ir.width)),yg=W[0][1];
+    function sc(y){var d=(y-yg)/((fy-yg)||1);return Math.max(s0*.9,Math.min(1.06,s0+(1-s0)*d))}
     function CR(p0,p1,p2,p3,t){var t2=t*t,t3=t2*t;return [0,1].map(function(k){return .5*((2*p1[k])+(-p0[k]+p2[k])*t+(2*p0[k]-5*p1[k]+4*p2[k]-p3[k])*t2+(-p0[k]+3*p1[k]-3*p2[k]+p3[k])*t3)})}
     function B(u){var n=W.length-1,f=Math.min(n-1e-6,u*n),i=Math.floor(f);return CR(W[Math.max(0,i-1)],W[i],W[i+1],W[Math.min(n,i+2)],f-i)}
-    var y0=W[0][1],y1=fy;
-    for(var i=0;i<=N;i++){var t=i/N,q=B(t),q2=B(Math.min(1,t+.02)),q1=B(Math.max(0,t-.02));pr.push({t:t,x:q[0],y:q[1],h:Math.atan2(q2[1]-q1[1],q2[0]-q1[0])})}
+    /* chia đường theo quãng đường thật (xa thì nhỏ nên trên màn hình đi chậm, gần thì đi nhanh) */
+    var M=400,pts=[],acc=[0],i;
+    for(i=0;i<=M;i++)pts.push(B(i/M));
+    for(i=1;i<=M;i++){var dx=pts[i][0]-pts[i-1][0],dy=pts[i][1]-pts[i-1][1];acc.push(acc[i-1]+Math.sqrt(dx*dx+dy*dy)/sc((pts[i][1]+pts[i-1][1])/2))}
+    var L=acc[M],N=60,kf=[],j=0,hd=[];
     for(i=0;i<=N;i++){
-      var p0=pr[Math.max(0,i-4)],p1=pr[Math.min(N,i+4)],pi=pr[i];
-      var lean=Math.max(-3,Math.min(3,(p1.h-p0.h)*-6));
-      var d=Math.max(0,Math.min(1,(pi.y-y0)/(y1-y0))),sc=.13+.87*Math.pow(d,1.05);
-      kf.push({offset:pi.t,opacity:Math.min(1,pi.t*16),transform:'translate('+(pi.x-fx)+'px,'+(pi.y-fy)+'px) scale('+sc+') rotate('+(lean*(1-pi.t*pi.t))+'deg)'});
+      var want=L*i/N;while(j<M&&acc[j+1]<want)j++;
+      var f=j<M?(want-acc[j])/((acc[j+1]-acc[j])||1):0,q=j<M?[pts[j][0]+(pts[j+1][0]-pts[j][0])*f,pts[j][1]+(pts[j+1][1]-pts[j][1])*f]:pts[M];
+      hd.push(q);
     }
-    var a=im.animate(kf,{duration:3000,easing:'cubic-bezier(.55,0,.2,1)'});
+    for(i=0;i<=N;i++){
+      var q=hd[i],qa=hd[Math.max(0,i-3)],qb=hd[Math.min(N,i+3)],qc=hd[Math.min(N,i+6)];
+      var h1=Math.atan2(qb[1]-qa[1],qb[0]-qa[0]),h2=Math.atan2(qc[1]-q[1],qc[0]-q[0]);
+      var lean=i<N-2?Math.max(-2.5,Math.min(2.5,(h2-h1)*-8)):0;
+      kf.push({offset:i/N,opacity:Math.min(1,i/5),transform:'translate('+(q[0]-fx).toFixed(2)+'px,'+(q[1]-fy).toFixed(2)+'px) scale('+sc(q[1]).toFixed(4)+') rotate('+lean.toFixed(2)+'deg)'});
+    }
+    /* tâm biến đổi = điểm bánh xe chạm đất; bóng đổ của khung tạm tắt (bóng đi theo xe qua filter của ảnh) để xe không trông lơ lửng */
+    im.style.transformOrigin=(ft[0]*100).toFixed(2)+'% '+(ft[1]*100).toFixed(2)+'%';
+    mc.style.filter='none';
+    var a=im.animate(kf,{id:'krun',duration:3200,easing:'cubic-bezier(.5,0,.25,1)'});
     im.style.opacity='';
-    /* rung nhẹ của thân xe khi đang chạy (độ rung nhỏ, nhanh) + chúi đầu khi phanh */
-    var vib=im.animate([{translate:'0 0'},{translate:'0 -1.6px'},{translate:'0 .6px'},{translate:'0 -1px'},{translate:'0 0'}],{duration:150,iterations:Infinity});
-    /* bụi + vệt khói sau xe */
-    var hero0=hero,last=null,dust=setInterval(function(){
+    /* bụi sau bánh xe, sát mặt đường */
+    var last=null,dust=setInterval(function(){
       if(!document.body.contains(im)){clearInterval(dust);return}
-      var r=im.getBoundingClientRect(),h=hero0.getBoundingClientRect();
-      if(last&&Math.abs(r.left-last)<2)return;last=r.left;
+      var r=im.getBoundingClientRect(),h=hero.getBoundingClientRect();
+      if(last&&Math.abs(r.left-last)<1.5)return;last=r.left;
       var d=document.createElement('i');d.className='k-dust';
-      var sz=Math.max(8,r.width*.2);
-      d.style.cssText='left:'+(r.right-h.left-r.width*.08-sz/2)+'px;top:'+(r.bottom-h.top-sz*1.1)+'px;width:'+sz+'px;height:'+sz+'px';
-      hero0.appendChild(d);
-      d.animate([{opacity:.8,transform:'translate(0,0) scale(.6)'},{opacity:0,transform:'translate('+(r.width*.18)+'px,-'+(sz*.9)+'px) scale(2.1)'}],{duration:620,easing:'ease-out'}).onfinish=function(){d.remove()};
+      var sz=Math.max(6,r.width*.16),gy=r.top+r.height*ft[1];
+      d.style.cssText='left:'+(r.right-h.left-r.width*.1-sz/2)+'px;top:'+(gy-h.top-sz*.75)+'px;width:'+sz+'px;height:'+sz+'px';
+      hero.appendChild(d);
+      d.animate([{opacity:.75,transform:'translate(0,0) scale(.6)'},{opacity:0,transform:'translate('+(r.width*.15)+'px,-'+(sz*.5)+'px) scale(2)'}],{duration:600,easing:'ease-out'}).onfinish=function(){d.remove()};
     },70);
-    a.onfinish=function(){
-      clearInterval(dust);vib.cancel();
-      im.animate([{transform:'scale(1,1) rotate(0)',transformOrigin:'50% 100%'},{transform:'scale(1.02,.96) rotate(-1.4deg)',offset:.3,transformOrigin:'50% 100%'},{transform:'scale(.995,1.015) rotate(.6deg)',offset:.65,transformOrigin:'50% 100%'},{transform:'scale(1,1) rotate(0)',transformOrigin:'50% 100%'}],{duration:520,easing:'ease-out'});
-    };
+    function done(){
+      clearInterval(dust);mc.style.filter='';
+      if(!document.body.contains(im))return;
+      /* phanh: chúi đầu nhẹ quanh điểm bánh xe rồi nhún lại */
+      im.animate([{transform:'none'},{transform:'scale(1.02,.965) rotate(-1.2deg)',offset:.3},{transform:'scale(.995,1.012) rotate(.5deg)',offset:.65},{transform:'none'}],{duration:500,easing:'ease-out'}).onfinish=function(){im.style.transformOrigin='';im.style.animation=''};
+    }
+    a.onfinish=done;a.oncancel=function(){clearInterval(dust);mc.style.filter='';im.style.transformOrigin='';im.style.animation=''};
   }
   im.style.opacity='0';
-  if(im.complete&&im.naturalWidth)go();else{im.onload=go;setTimeout(function(){if(im.style.opacity==='0'){im.style.opacity=''}},3000)}
+  /* chỉ đo vị trí khi ảnh đã giải mã và bố cục đã ổn định (2 khung hình), nếu không đường chạy bị lệch */
+  function ready(){var f=function(){requestAnimationFrame(function(){requestAnimationFrame(go)})};if(im.decode)im.decode().then(f,f);else f()}
+  if(im.complete&&im.naturalWidth)ready();else im.addEventListener('load',ready,{once:true});
+  setTimeout(function(){if(im._runTk===tk&&im.style.opacity==='0'&&!im.getAnimations().some(function(x){return x.id==='krun'}))im.style.opacity=''},3000);
 }
 function mascotSwap(){
   var mc=$('.home .mascot');if(!mc)return;

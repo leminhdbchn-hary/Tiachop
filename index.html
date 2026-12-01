@@ -1316,6 +1316,7 @@ main{background:linear-gradient(160deg,#c4d4ff,#ada5e4);border:2px solid #f4f4ff
 .giftstage img.rk.k-dogstk{max-height:clamp(150px,40vmin,260px)}
 /* khung nhân vật rộng cả đáy khung ảnh: chỉ ảnh xe nhận chạm, để chạm được chú chó đứng dưới đường */
 .home .mascot{pointer-events:none}.home .mascot img.carimg,.home .mascot .bubble2{pointer-events:auto}
+.s2dog{align-items:flex-end}.s2dog .dogimg{height:100%;width:auto;max-width:80%;object-fit:contain;filter:drop-shadow(0 10px 8px #0003)}
 </style>
 </head>
 <body>
@@ -3780,6 +3781,56 @@ function openShowroom(id){
   show(true);
 }
 
+/* Phòng trưng bày đội chó cảnh sát: đứng trên bục như xe, vuốt hoặc bấm mũi tên để đổi, chạm để nghe chào, nút còi = còi cảnh sát */
+var DOG_HI={'labrador':[['Chào bé! Mình là cảnh sát trưởng Labrador!','vi'],['Hi! I am Sheriff Labrador!','en']],
+  'papillon':[['Xin chào! Mình là cảnh sát Papillon!','vi'],['Hello! I am Officer Papillon!','en']],
+  'dobie':[['Chào bé! Mình là cảnh sát Dobie!','vi'],['Hi! I am Officer Dobie!','en']]};
+function openDogShowroom(id){
+  stop3D();clearTimeout(S.timer);stopSpeech();
+  S.mode='show';S.cur=null;setProgress(0,0);syncControls();
+  var list=S.stickers.filter(function(x){return x.indexOf('img:dog-')===0&&STKIMG[x.slice(4)]}).map(function(x){return x.slice(4)});
+  if(list.indexOf(id)<0)list.unshift(id);
+  var idx=list.indexOf(id),bump=0,drag=false,sx0=0,moved=0,last=performance.now(),st={run:true,raf:0,onResize:function(){},onKey:function(){}};
+  view.innerHTML='<section class="show3d show2d">'
+    +'<div class="sname"><div class="nmt"><b class="nmn" id="s2n"></b><small id="s2s"></small></div>'
+    +'<button class="icon" data-act="album" aria-label="Album"><img class="spki" src="img/ui-album.webp" alt="" style="width:100%;height:100%;object-fit:contain"></button></div>'
+    +'<div id="s2stage" class="k-show s2stage"><div class="s2car s2dog" id="s2car"></div>'
+    +(list.length>1?'<button type="button" class="s2nav l" id="s2prev" aria-label="Bạn trước"></button><button type="button" class="s2nav r" id="s2next" aria-label="Bạn sau"></button>':'')
+    +'<button type="button" class="k-horn" id="hornBtn" aria-label="Thổi còi"><img src="img/ui-horn.webp" alt=""></button></div>'
+    +'<div class="hint" style="text-align:center;background:rgba(255,255,255,.88);border-radius:14px;padding:2px 10px;opacity:1">Chạm để nghe chào · Vuốt để đổi bạn · Tap to say hi, swipe to switch</div></section>';
+  D=st;
+  var stage=$('#s2stage'),box=$('#s2car');
+  function key(){var k=list[idx];return k.indexOf('papillon')>=0?'papillon':(k.indexOf('dobie')>=0?'dobie':'labrador')}
+  function hi(){speakNow(DOG_HI[key()])}
+  function show(){
+    var k=list[idx],nm=STKIMG[k];
+    $('#s2n').textContent=nm[0];$('#s2s').textContent=nm[1];
+    box.innerHTML='<img class="dogimg" src="img/'+k+'.webp" alt="'+nm[0]+'" draggable="false">';
+    box.classList.remove('pop');void box.offsetWidth;box.classList.add('pop');
+    hi();
+  }
+  function whistle(){if(S.sound){try{beep(1900,0,.12,'square',.07);beep(2300,.13,.12,'square',.07);beep(1900,.26,.12,'square',.07);beep(2300,.39,.2,'square',.07)}catch(e){}}bump=.5}
+  stage.addEventListener('pointerdown',function(e){if(e.target.closest('button'))return;drag=true;sx0=e.clientX;moved=0;try{stage.setPointerCapture(e.pointerId)}catch(_){}});
+  stage.addEventListener('pointermove',function(e){if(!drag)return;moved=Math.max(moved,Math.abs(e.clientX-sx0))});
+  stage.addEventListener('pointerup',function(e){var was=drag;drag=false;if(!was)return;var dx=e.clientX-sx0;if(Math.abs(dx)>50&&list.length>1)go(dx<0?1:-1);else if(moved<8){bump=.5;sfx('pop');hi()}});
+  var hb=$('#hornBtn');hb.addEventListener('pointerdown',function(e){e.stopPropagation()});hb.addEventListener('click',function(e){e.stopPropagation();whistle()});
+  function go(d){idx=(idx+list.length+d)%list.length;sfx('pop');show()}
+  var pv=$('#s2prev'),nx=$('#s2next');
+  if(pv){pv.addEventListener('click',function(e){e.stopPropagation();go(-1)});nx.addEventListener('click',function(e){e.stopPropagation();go(1)})}
+  /* đứng trên mặt bục giống chỗ xe (chân chạm y≈905 của ảnh nền 720x1279) */
+  function place(){var W=stage.clientWidth,H=stage.clientHeight;if(!W||!H)return;var k=Math.max(W/720,H/1279);
+    box.style.bottom=Math.round(372*k)+'px';box.style.height=Math.round(Math.min(560*k,H*.5))+'px';box.style.width='100%'}
+  place();setTimeout(place,80);window.addEventListener('resize',place);st.onResize=place;
+  (function frame(now){
+    if(D!==st||!st.run)return;
+    var dt=Math.min(.05,(now-last)/1000);last=now;
+    if(bump>0)bump=Math.max(0,bump-dt*1.6);
+    box.style.transform=bump>0?'translateY('+(-Math.sin(bump*30)*bump*26)+'px)':'none';
+    st.raf=requestAnimationFrame(frame);
+  })(last);
+  show();
+}
+
 /* =====================================================================
    VIEWS & GAME FLOW
    ===================================================================== */
@@ -4253,6 +4304,7 @@ function albFlip(dir){
 function albSay(sec){var sc=SECTIONS[sec];setTimeout(function(){if(S.mode==='album')speakNow([[sc.vi,'vi'],[sc.en,'en']])},50)}
 function stkTap(el){
   var x=el.getAttribute('data-stk'),k=el.getAttribute('data-k'),nm=stkName(x);
+  if(x&&x.indexOf('img:dog-')===0){sfx('pop');openDogShowroom(x.slice(4));return}
   el.classList.remove('spin');void el.offsetWidth;el.classList.add('spin');sfx('pop');
   speakNow([[nm[0],'vi'],[nm[1],'en']]);
 }

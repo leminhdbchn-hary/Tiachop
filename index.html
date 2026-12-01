@@ -1308,6 +1308,12 @@ main{background:linear-gradient(160deg,#c4d4ff,#ada5e4);border:2px solid #f4f4ff
 .k-dust{position:absolute;z-index:8;border-radius:50%;pointer-events:none;background:radial-gradient(circle,#fffffff0 0,#e8ecf8cc 55%,#ffffff00 72%)}
 .home .k-spidey{position:absolute;z-index:10;height:auto;pointer-events:none;filter:drop-shadow(0 4px 3px #0003);user-select:none;-webkit-user-drag:none}
 .home .k-spidey.landed{pointer-events:auto;cursor:pointer}
+.home .k-dog{position:absolute;z-index:8;transform:translateX(-50%);padding:0;margin:0;border:0;background:none;cursor:pointer;-webkit-tap-highlight-color:transparent;transform-origin:50% 100%}
+.home .k-dog img{display:block;height:100%;width:auto;filter:drop-shadow(0 3px 2px #0004);pointer-events:none;animation:kdogidle 2.6s ease-in-out infinite;transform-origin:50% 100%}
+@keyframes kdogidle{0%,100%{transform:none}50%{transform:scale(1.02,.98) rotate(-1.5deg)}}
+@media (prefers-reduced-motion:reduce){.home .k-dog img{animation:none}}
+.acell img.rk.k-dogstk,.k-dogstk{width:100%!important;height:100%;max-height:clamp(84px,24vw,150px);object-fit:contain}
+.giftstage img.rk.k-dogstk{max-height:clamp(150px,40vmin,260px)}
 </style>
 </head>
 <body>
@@ -1339,7 +1345,7 @@ var reduce=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').mat
 /* ---------- State (saved on this device only) ---------- */
 var S={adj:{},hist:{},sound:true,lang:'both',level:2,stars:0,stickers:[],mode:null,round:0,total:5,cur:null,locked:false,
        timer:null,count:0,sel:0,lastTopic:null,car:'bim',used:{}};
-var KPIN=['car:sally','car:luigi','car:ramone','car:red','car:mack','car:king','car:fred','car:tractor','car:bob','car:darrell','car:dj','car:boost','car:wingo','car:claude','car:dale','car:johnny','car:mario','car:michael','car:tex'];/* sticker nhân vật mở sẵn (không vào vòng đổi xe ở màn hình đầu) */
+var KPIN=['img:dog-labrador','img:dog-papillon','img:dog-dobie','img:dog-labrador2','img:dog-dobie2','car:sally','car:luigi','car:ramone','car:red','car:mack','car:king','car:fred','car:tractor','car:bob','car:darrell','car:dj','car:boost','car:wingo','car:claude','car:dale','car:johnny','car:mario','car:michael','car:tex'];/* sticker nhân vật mở sẵn (không vào vòng đổi xe ở màn hình đầu) */
 function load(){
   try{
     var d=JSON.parse(localStorage.getItem('behuihoc')||'{}');
@@ -1347,7 +1353,7 @@ function load(){
     S.level=(d.level>=1&&d.level<=3)?d.level:2;
     S.pin=/^\d{4}$/.test(String(d.pin||''))?String(d.pin):'';S.qday=d.qday||'';S.qn=d.qn||0;S.plays=Math.max(0,Math.min(99,+d.plays||0));S.limMin=[0,15,20,30,45,60].indexOf(d.limMin)>=0?d.limMin:30;S.tday=d.tday||'';S.tsec=Math.max(0,+d.tsec||0);S.tgrant=Math.max(0,+d.tgrant||0);S.adj=(d.adj&&typeof d.adj==='object')?d.adj:{};S.hist=(d.hist&&typeof d.hist==='object')?d.hist:{};
   }catch(e){}
-  S.stickers=['car:mcqueen','car:jackson','car:mater','car:chick','car:hudson','car:cruz','car:sheriff','car:fritter','car:flo','car:sally','car:luigi','car:ramone','car:red','car:mack','car:king','car:fred','car:tractor','car:bob','car:darrell','car:dj','car:boost','car:wingo','car:claude','car:dale','car:johnny','car:mario','car:michael','car:tex','car:chop','car:francesco','car:storm'].concat(S.stickers.filter(function(x){return KPIN.indexOf(x)<0&&x!=='car:flo'&&x!=='car:mcqueen'&&x!=='car:jackson'&&x!=='car:mater'&&x!=='car:chick'&&x!=='car:hudson'&&x!=='car:cruz'&&x!=='car:sheriff'&&x!=='car:fritter'&&x!=='car:chop'&&x!=='car:francesco'&&x!=='car:storm'}));/* Harry, Francesco, Storm luôn có sẵn ở ô 1, 2, 3 */
+  S.stickers=['img:dog-labrador','img:dog-papillon','img:dog-dobie','img:dog-labrador2','img:dog-dobie2','car:mcqueen','car:jackson','car:mater','car:chick','car:hudson','car:cruz','car:sheriff','car:fritter','car:flo','car:sally','car:luigi','car:ramone','car:red','car:mack','car:king','car:fred','car:tractor','car:bob','car:darrell','car:dj','car:boost','car:wingo','car:claude','car:dale','car:johnny','car:mario','car:michael','car:tex','car:chop','car:francesco','car:storm'].concat(S.stickers.filter(function(x){return KPIN.indexOf(x)<0&&x!=='car:flo'&&x!=='car:mcqueen'&&x!=='car:jackson'&&x!=='car:mater'&&x!=='car:chick'&&x!=='car:hudson'&&x!=='car:cruz'&&x!=='car:sheriff'&&x!=='car:fritter'&&x!=='car:chop'&&x!=='car:francesco'&&x!=='car:storm'}));/* Harry, Francesco, Storm luôn có sẵn ở ô 1, 2, 3 */
 }
 function save(){
   try{localStorage.setItem('behuihoc',JSON.stringify({stars:S.stars,stickers:S.stickers,mday:S.mday,mtotal:S.mtotal,sound:S.sound,lang:S.lang,level:S.level,pin:S.pin||'',qday:S.qday||'',qn:S.qn||0,plays:S.plays||0,limMin:S.limMin,tday:S.tday||'',tsec:S.tsec||0,tgrant:S.tgrant||0,adj:S.adj||{},hist:S.hist||{}}))}catch(e){}
@@ -2131,8 +2137,12 @@ function heroSVG(id){
   return '<svg class="carsvg herosvg" viewBox="0 0 200 200" role="img" aria-label="'+HEROES[id].vi+'"><defs>'+d+'</defs>'+o+'</svg>';
 }
 
+/* đội chó cảnh sát (ảnh) */
+var STKIMG={'dog-labrador':['Cảnh sát trưởng Labrador','Sheriff Labrador'],'dog-labrador2':['Cảnh sát trưởng Labrador','Sheriff Labrador'],
+ 'dog-papillon':['Cảnh sát Papillon','Officer Papillon'],'dog-dobie':['Cảnh sát Dobie','Officer Dobie'],'dog-dobie2':['Cảnh sát Dobie','Officer Dobie']};
 var SECTIONS=[
  {vi:'Xe ô tô',en:'Cars',items:['car:mcqueen','car:jackson','car:mater','car:chick','car:hudson','car:cruz','car:sheriff','car:fritter','car:flo','car:sally','car:luigi','car:ramone','car:red','car:mack','car:king','car:fred','car:tractor','car:bob','car:darrell','car:dj','car:boost','car:wingo','car:claude','car:dale','car:johnny','car:mario','car:michael','car:tex','car:chop','car:francesco','car:storm'].concat(CARIDS.filter(function(c){return c!=='chop'}).map(function(c){return 'car:'+c})).concat(['car:kim'])},
+ {vi:'Đội chó cảnh sát',en:'Police pups',items:['img:dog-labrador','img:dog-papillon','img:dog-dobie','img:dog-labrador2','img:dog-dobie2']},
  {vi:'Bạn siêu nhân',en:'Hero friends',items:Object.keys(HEROES).map(function(h){return 'hero:'+h})},
  {vi:'Thú vật',en:'Animals',items:['🦄','🐯','🐼','🦊','🐨','🐙','🐧','🦉','🐢','🦀','🐬','🐿️','🦁','🐘','🦒','🦓','🦘','🦔','🦩','🦜','🐊','🦥','🦦','🐺','🦕','🐳']},
  {vi:'Thú cưng và nông trại',en:'Pets and farm',items:['🐶','🐱','🐭','🐹','🐰','🐻','🐷','🐮','🐸','🐵','🐔','🐴','🐑','🦆','🐤','🐥']},
@@ -2156,12 +2166,13 @@ var SECTIONS=[
 var ALBUM=[];
 SECTIONS.forEach(function(sec){sec.items.forEach(function(x){if(ALBUM.indexOf(x)<0)ALBUM.push(x)})});
 var PREMIUM_STICKERS={"🐶": "dog", "🐱": "cat", "🐮": "cow", "🐔": "chicken", "🦆": "duck", "🐷": "pig", "🐸": "frog", "🐑": "sheep", "🐴": "horse", "🐝": "bee", "🐦": "bird", "🦁": "lion", "🐘": "elephant", "🐰": "rabbit", "🦋": "butterfly", "🐟": "fish"};
-function stkHTML(s){if(PREMIUM_STICKERS[s])return photoHTML(PREMIUM_STICKERS[s],'premium-sticker');if(s==='img:harry')return '<img class="rk" src="img/sticker-harry.webp" alt="Harry Mía" draggable="false">';if(s==='img:race1')return '<img class="rk" src="img/sticker-race1.webp" alt="Xe đua số 1" draggable="false">';return s.indexOf('car:')===0?carSVG(s.slice(4)):(s.indexOf('hero:')===0?heroSVG(s.slice(5)):'<span class="em">'+s+'</span>')}
+function stkHTML(s){if(PREMIUM_STICKERS[s])return photoHTML(PREMIUM_STICKERS[s],'premium-sticker');if(s==='img:harry')return '<img class="rk" src="img/sticker-harry.webp" alt="Harry Mía" draggable="false">';if(s==='img:race1')return '<img class="rk" src="img/sticker-race1.webp" alt="Xe đua số 1" draggable="false">';if(s.indexOf('img:dog-')===0&&STKIMG[s.slice(4)])return '<img class="rk k-dogstk" src="img/'+s.slice(4)+'.webp" alt="'+STKIMG[s.slice(4)][0]+'" draggable="false">';return s.indexOf('car:')===0?carSVG(s.slice(4)):(s.indexOf('hero:')===0?heroSVG(s.slice(5)):'<span class="em">'+s+'</span>')}
 var STKN={'🍋':['quả chanh','lemon'],'🍐':['quả lê','pear'],'🥝':['quả kiwi','kiwi'],'🍅':['quả cà chua','tomato'],'🥥':['quả dừa','coconut'],'🥑':['quả bơ','avocado'],'🍆':['quả cà tím','eggplant'],'🥔':['củ khoai tây','potato'],'🥒':['quả dưa chuột','cucumber'],'🥦':['súp lơ xanh','broccoli'],'🍞':['ổ bánh mì','bread'],'🥐':['bánh sừng bò','croissant'],'🧀':['miếng phô mai','cheese'],'🥚':['quả trứng','egg'],'🥞':['bánh kếp','pancakes'],'🍗':['đùi gà','chicken leg'],'🌭':['xúc xích','hot dog'],'🍜':['tô mì','noodle bowl'],'🍙':['nắm cơm','rice ball'],'🥟':['bánh bao','dumpling'],'🍨':['ly kem','ice cream cup'],'🍧':['đá bào','shaved ice'],'🍬':['cái kẹo','candy'],'🍯':['hũ mật ong','honey pot'],'🥛':['ly sữa','glass of milk'],'🧃':['hộp nước trái cây','juice box'],'🍵':['tách trà','cup of tea'],'☕':['tách cà phê','coffee cup'],'🥤':['cốc nước ngọt','soda cup'],'🍮':['bánh flan','pudding'],'👮':['chú công an','police officer'],'👷':['chú thợ xây','builder'],'💂':['chú lính gác','guard'],'🕵️':['thám tử','detective'],'👸':['công chúa','princess'],'🤴':['hoàng tử','prince'],'🎅':['ông già Nô-en','Santa Claus'],'🤶':['bà già Nô-en','Mrs Claus'],'👶':['em bé','baby'],'🤡':['chú hề','clown'],'🚕':['xe taxi','taxi'],'🚙':['xe địa hình','SUV'],'🚛':['xe tải lớn','big truck'],'🚐':['xe khách nhỏ','minibus'],'🚎':['xe buýt điện','trolleybus'],'🏍️':['xe máy','motorbike'],'🚄':['tàu cao tốc','bullet train'],'🚠':['cáp treo','cable car'],'🛴':['xe trượt scooter','scooter'],'🛹':['ván trượt','skateboard'],'⛅':['trời có mây','partly cloudy'],'🌧️':['mưa','rain'],'⛈️':['giông bão','thunderstorm'],'🌪️':['lốc xoáy','tornado'],'☂️':['cái ô','umbrella'],'⚡':['tia chớp','lightning'],'🔥':['ngọn lửa','fire'],'💧':['giọt nước','water drop'],'🌋':['núi lửa','volcano'],'🌅':['bình minh','sunrise'],'⚾':['bóng chày','baseball'],'🎾':['quần vợt','tennis'],'🏐':['bóng chuyền','volleyball'],'🏈':['bóng bầu dục','football'],'🏓':['bóng bàn','ping pong'],'🏸':['cầu lông','badminton'],'🥊':['găng đấm bốc','boxing glove'],'⛸️':['giày trượt băng','ice skate'],'🥇':['huy chương vàng','gold medal'],'🎯':['bia phi tiêu','dart board'],'🎹':['đàn piano','piano'],'🎻':['đàn vi-ô-lông','violin'],'🎷':['kèn xa-xô-phôn','saxophone'],'🎤':['cái micro','microphone'],'🎧':['tai nghe','headphones'],'🎲':['con xúc xắc','dice'],'🧩':['mảnh ghép','puzzle piece'],'♟️':['quân cờ','chess pawn'],'🎮':['tay cầm chơi game','game controller'],'🔔':['cái chuông','bell'],'⏰':['đồng hồ báo thức','alarm clock'],'📚':['chồng sách','books'],'✏️':['cây bút chì','pencil'],'🎒':['cặp sách','backpack'],'👓':['kính mắt','glasses'],'🧢':['mũ lưỡi trai','cap'],'👟':['giày thể thao','sneaker'],'🧦':['đôi tất','socks'],'🔑':['chìa khóa','key'],'🔦':['đèn pin','flashlight'],'🏠':['ngôi nhà','house'],'🏫':['trường học','school'],'🏥':['bệnh viện','hospital'],'⛺':['cái lều','tent'],'🏰':['lâu đài','castle'],'🗼':['tòa tháp','tower'],'🌉':['cây cầu','bridge'],'⛲':['đài phun nước','fountain'],'🎪':['rạp xiếc','circus tent'],'🏡':['nhà có vườn','house with garden'],'🦄':['con kỳ lân','unicorn'],'🐯':['con hổ','tiger'],'🐼':['gấu trúc','panda'],'🦊':['con cáo','fox'],'🐨':['gấu koala','koala'],'🐙':['con bạch tuộc','octopus'],'🐧':['chim cánh cụt','penguin'],'🦉':['con cú','owl'],'🐢':['con rùa','turtle'],'🦀':['con cua','crab'],'🐬':['cá heo','dolphin'],'🐿️':['con sóc','squirrel'],'🦁':['sư tử','lion'],'🐘':['con voi','elephant'],'🦒':['hươu cao cổ','giraffe'],'🦓':['ngựa vằn','zebra'],'🦘':['chuột túi','kangaroo'],'🦔':['con nhím','hedgehog'],'🦩':['chim hồng hạc','flamingo'],'🦜':['con vẹt','parrot'],'🐊':['cá sấu','crocodile'],'🦥':['con lười','sloth'],'🦦':['rái cá','otter'],'🐺':['chó sói','wolf'],'🦕':['khủng long cổ dài','long neck dinosaur'],'🐳':['cá voi','whale'],'🐶':['chó con','puppy'],'🐱':['mèo con','kitten'],'🐭':['con chuột','mouse'],'🐹':['chuột hamster','hamster'],'🐰':['con thỏ','rabbit'],'🐻':['con gấu','bear'],'🐷':['con heo','pig'],'🐮':['con bò','cow'],'🐸':['con ếch','frog'],'🐵':['con khỉ','monkey'],'🐔':['con gà','chicken'],'🐴':['con ngựa','horse'],'🐑':['con cừu','sheep'],'🦆':['con vịt','duck'],'🐤':['gà con','chick'],'🐥':['gà con vàng','baby chick'],'🐠':['cá nhiệt đới','tropical fish'],'🐟':['con cá','fish'],'🦈':['cá mập','shark'],'🐡':['cá nóc','pufferfish'],'🦭':['hải cẩu','seal'],'🦑':['con mực','squid'],'🦞':['tôm hùm','lobster'],'🐚':['vỏ sò','seashell'],'🐋':['cá voi xanh','blue whale'],'🦋':['con bướm','butterfly'],'🐞':['bọ rùa','ladybug'],'🐝':['con ong','bee'],'🐛':['con sâu','caterpillar'],'🐌':['ốc sên','snail'],'🦗':['con dế','cricket'],'🐜':['con kiến','ant'],'🕷️':['con nhện','spider'],'🕸️':['mạng nhện','spider web'],'🐉':['con rồng','dragon'],'🦖':['khủng long','T rex'],'🧚':['bà tiên','fairy'],'🧜':['nàng tiên cá','mermaid'],'🧙':['phù thủy','wizard'],'🤖':['rô-bốt','robot'],'👽':['người ngoài hành tinh','alien'],'🦸':['siêu nhân','superhero'],'🚀':['tên lửa','rocket'],'🛸':['đĩa bay','flying saucer'],'🌙':['mặt trăng','moon'],'⭐':['ngôi sao','star'],'🪐':['sao Thổ','Saturn'],'🌈':['cầu vồng','rainbow'],'☄️':['sao chổi','comet'],'🌟':['ngôi sao sáng','shining star'],'🍎':['quả táo','apple'],'🍌':['quả chuối','banana'],'🍓':['dâu tây','strawberry'],'🍉':['dưa hấu','watermelon'],'🍇':['chùm nho','grapes'],'🍊':['quả cam','orange'],'🍍':['quả dứa','pineapple'],'🥭':['quả xoài','mango'],'🍒':['quả anh đào','cherries'],'🍑':['quả đào','peach'],'🥕':['củ cà rốt','carrot'],'🌽':['bắp ngô','corn'],'🍦':['cây kem','ice cream'],'🍰':['bánh kem','cake'],'🍪':['bánh quy','cookie'],'🍩':['bánh vòng','donut'],'🧁':['bánh cupcake','cupcake'],'🍕':['bánh pizza','pizza'],'🍔':['bánh hamburger','burger'],'🍭':['kẹo mút','lollipop'],'🍫':['sô-cô-la','chocolate'],'🍿':['bắp rang','popcorn'],'🚒':['xe cứu hỏa','fire truck'],'🚑':['xe cứu thương','ambulance'],'🚓':['xe cảnh sát','police car'],'🚌':['xe buýt','bus'],'🚜':['máy cày','tractor'],'🚂':['tàu hỏa','train'],'✈️':['máy bay','airplane'],'🚁':['trực thăng','helicopter'],'🚲':['xe đạp','bicycle'],'🛵':['xe máy','scooter'],'🚢':['tàu thủy','ship'],'🛶':['ca nô','canoe'],'🏎️':['xe đua','race car'],'🚤':['xuồng máy','speedboat'],'⛵':['thuyền buồm','sailboat'],'⚽':['quả bóng đá','soccer ball'],'🏀':['quả bóng rổ','basketball'],'🎈':['bóng bay','balloon'],'🎁':['hộp quà','gift'],'🧸':['gấu bông','teddy bear'],'🪁':['con diều','kite'],'🎨':['bảng màu','paint palette'],'🎸':['đàn ghi-ta','guitar'],'🥁':['cái trống','drum'],'🎺':['cái kèn','trumpet'],'🎠':['ngựa quay','carousel'],'🎡':['vòng đu quay','ferris wheel'],'🎂':['bánh sinh nhật','birthday cake'],'🎉':['pháo giấy','party popper'],'👑':['vương miện','crown'],'🏆':['chiếc cúp','trophy'],'💎':['viên kim cương','diamond'],'❤️':['trái tim','heart'],'🌻':['hoa hướng dương','sunflower'],'🌸':['hoa anh đào','cherry blossom'],'🌷':['hoa tulip','tulip'],'🌳':['cái cây','tree'],'🍄':['cây nấm','mushroom'],'☀️':['mặt trời','sun'],'☁️':['đám mây','cloud'],'⛄':['người tuyết','snowman'],'❄️':['bông tuyết','snowflake'],'🌵':['cây xương rồng','cactus'],'🌊':['sóng biển','ocean wave']};
 var ANIMALS=['🦄','🐯','🐼','🦊','🐨','🐙','🐧','🦉','🐢','🦀','🐬','🐿️','🦁','🐘','🦒','🦓','🦘','🦔','🦩','🦜','🐊','🦥','🦦','🐺','🦕','🐳','🐶','🐱','🐭','🐹','🐰','🐻','🐷','🐮','🐸','🐵','🐔','🐴','🐑','🦆','🐤','🐥','🐠','🐟','🦈','🐡','🦭','🦑','🦞','🐚','🐋','🦋','🐞','🐝','🐛','🐌','🦗','🐜','🕷️','🕸️','🐉','🦖'];
 function stkName(x){
   if(x==='img:harry')return ['Harry Mía','Harry Mia'];
   if(x==='img:race1')return ['xe đua số một','race car number one'];
+  if(x.indexOf('img:')===0&&STKIMG[x.slice(4)])return STKIMG[x.slice(4)];
   if(x.indexOf('car:')===0){var c=CARS[x.slice(4)];return c?[c.name,c.name+' the '+c.en]:['xe','car']}
   if(x.indexOf('hero:')===0){var h=HEROES[x.slice(5)];return h?[h.vi,h.en]:['bạn siêu nhân','hero']}
   return STKN[x]||['nhãn dán','sticker'];
@@ -3923,7 +3934,7 @@ function kArtLoad(){
   var hero=view.querySelector('.home .hero');
   var bl=view.querySelector('.home .k-blimp');if(bl&&hero){bl.onload=function(){if(document.body.contains(hero))bl.hidden=false};bl.src=KBLIMP}
   var lg=view.querySelector('.home .k-logo');if(lg&&hero){lg.onload=function(){if(!document.body.contains(hero))return;lg.alt=(S.lang==='en'?'Lightning – Car Kingdom':'Tia Chớp – Vương Quốc Xe Cộ');lg.hidden=false;hero.classList.add('k-logo-art')};lg.src=KLOGO}
-  if(hero){var hi=new Image();hi.onload=function(){if(!document.body.contains(hero))return;hero.style.setProperty('--hbg','url("'+KHERO+'")');hero.classList.add('k-hero-art');if(!S.runStarted)S.runStarted=1,setTimeout(mascotRun,80)};hi.src=KHERO}
+  if(hero){var hi=new Image();hi.onload=function(){if(!document.body.contains(hero))return;hero.style.setProperty('--hbg','url("'+KHERO+'")');hero.classList.add('k-hero-art');placeDog();if(!S.runStarted)S.runStarted=1,setTimeout(mascotRun,80)};hi.src=KHERO}
   [].forEach.call(view.querySelectorAll('.tile.k-small'),function(el){
     var u=KBGS[KSMALL[el.getAttribute('data-mode')]||'meadow'],im=new Image();
     im.onload=function(){if(!document.body.contains(el))return;el.style.setProperty('--kbg','url("'+u+'")');el.classList.add('k-art-s')};im.src=u;
@@ -4045,6 +4056,26 @@ function spideyRide(hero,car){
   }
   return {stop:stop,jump:jump,el:el};
 }
+/* chú chó cảnh sát đứng bên đường (bãi cỏ sau lề đỏ-trắng bên phải), chạm để đổi chú khác */
+var DOGS=[['dog-labrador',[['Chào bé! Mình là cảnh sát trưởng Labrador!','vi'],['Hi! I am Sheriff Labrador!','en']]],
+  ['dog-papillon',[['Xin chào! Mình là cảnh sát Papillon!','vi'],['Hello! I am Officer Papillon!','en']]],
+  ['dog-dobie',[['Chào bé! Mình là cảnh sát Dobie!','vi'],['Hi! I am Officer Dobie!','en']]]];
+function dogHTML(){var d=DOGS[(S.dogPick||0)%DOGS.length];return '<button type="button" class="k-dog" aria-label="'+STKIMG[d[0]][0]+'"><img src="img/'+d[0]+'.webp" alt="" draggable="false"></button>'}
+function placeDog(){
+  var hero=$('.home .hero'),b=hero&&$('.k-dog',hero);if(!b)return;
+  var bw=hero.clientWidth,bh=hero.clientHeight,dw=900*Math.max(bw/900,bh/900),ox=(bw-dw)/2;
+  /* chân chó ở toạ độ ảnh (0.845, 0.662); không để tụt khỏi khung trên máy rộng */
+  var fx=ox+.845*dw,fy=Math.min(.662*dw,bh*.95),h=Math.max(64,Math.min(dw*.235,bh*.34));
+  b.style.height=h+'px';b.style.left=fx+'px';b.style.top=(fy-h)+'px';
+}
+function dogNext(b){
+  S.dogPick=((S.dogPick||0)+1)%DOGS.length;var d=DOGS[S.dogPick],im=$('img',b);
+  b.setAttribute('aria-label',STKIMG[d[0]][0]);
+  b.animate([{transform:'translateX(-50%)'},{transform:'translateX(-50%) translateY(-28%) scale(.9,1.08)',offset:.35},{transform:'translateX(-50%) scale(1.08,.9)',offset:.7},{transform:'translateX(-50%)'}],{duration:520,easing:'ease-out'});
+  setTimeout(function(){im.src='img/'+d[0]+'.webp'},170);
+  sfx('pop');speakNow(d[1]);
+}
+window.addEventListener('resize',function(){placeDog()});
 function mascotRun(){
   var mc=$('.home .mascot'),hero=$('.home .hero'),im=mc&&mc.querySelector('img.carimg');
   if(!im||!hero||reduce||!im.animate)return;
@@ -4143,7 +4174,7 @@ function showHome(){pfsExit();
   view.innerHTML='<section class="home">'
     +'<div class="hero"><img class="k-blimp" alt="" hidden draggable="false"><div class="sign"><img class="k-logo" alt="" hidden draggable="false"><div class="st1">'+(S.lang==='en'?'Lightning':'Tia Chớp')+'</div><div class="st2">'+(S.lang==='en'?'Car Kingdom':'Vương Quốc Xe Cộ')+'</div>'
     +'<div class="sign-p">'+(S.lang==='en'?'Learn – Explore – Play in the world of cars!':'Học – Khám phá – Vui chơi cùng thế giới xe diệu kỳ!')+'</div></div>'
-    +'<div class="mascot">'+mascotHTML()+'</div></div>'
+    +'<div class="mascot">'+mascotHTML()+'</div>'+dogHTML()+'</div>'
     + '<div class="tiles k-feature">'+featured.map(function(t){return tile(t,true)}).join('')+'</div>'
     +'<h3 class="k-feature-title" id="kingdomAll">'+(S.lang==='en'?'Explore all adventures':'Khám phá mọi khu vực')+'</h3>'
     +'<button class="albumbar" data-act="album"><span class="ab-i"><img src="img/ui-album.webp" alt=""></span><span class="ab-t">Album sticker của bé<i>My sticker book</i></span><span class="ab-n">'+owned+'/'+ALBUM.length+'</span></button>'
@@ -4151,15 +4182,15 @@ function showHome(){pfsExit();
     +'<nav class="k-nav" aria-label="Điều hướng"><button data-act="home"><span><img src="img/nav-home.webp" alt="" draggable="false"></span>'+ (S.lang==='en'?'Home':'Trang chủ')+'</button><button data-mode="mix"><span><img src="img/nav-game.webp" alt="" draggable="false"></span>'+(S.lang==='en'?'Play':'Trò chơi')+'</button><button data-act="kingdomExplore"><span><img src="img/nav-map.webp" alt="" draggable="false"></span>'+(S.lang==='en'?'Explore':'Khám phá')+'</button><button data-act="album"><span><img src="img/nav-trophy.webp" alt="" draggable="false"></span>'+(S.lang==='en'?'Rewards':'Thành tích')+'</button><button data-mode="drive"><span><img src="img/nav-garage.webp" alt="" draggable="false"></span>'+(S.lang==='en'?'Garage':'Gara của bé')+'</button></nav>'
     +'<p class="vnote" id="voiceNote" hidden>Nếu máy không đọc được tiếng Việt, ba mẹ hãy cài giọng đọc tiếng Việt trong phần cài đặt của thiết bị.</p>'
     +'</section>';
-  S.runStarted=0;kArtLoad();setTimeout(function(){if(!S.runStarted&&$('.home .mascot')){S.runStarted=1;mascotRun()}},1600);checkNote();setTimeout(updApply,500);
+  S.runStarted=0;placeDog();setTimeout(placeDog,400);setTimeout(placeDog,1700);kArtLoad();setTimeout(function(){if(!S.runStarted&&$('.home .mascot')){S.runStarted=1;mascotRun()}},1600);checkNote();setTimeout(updApply,500);
   clearInterval(mascotTimer);mascotTimer=setInterval(function(){if(!$('.home .mascot')){clearInterval(mascotTimer);return}mascotSwap()},20000);
   [].forEach.call(view.querySelectorAll('.home .tile .glyph'),function(g,i){g.style.animationDelay=(1.5+i*0.9)+'s'});
 }
 
 /* ---- Album sticker kiểu cuốn sổ: bìa da, gáy lò xo, trang giấy; tab màu cho từng nhóm; sticker viền trắng,
    sticker chưa có hiện bóng xám; lật trang bằng nút ◀ ▶ hoặc vuốt ---- */
-var ALB_IC=['🚗','🦸','🦁','🐶','🐠','🦋','🚀','🍎','✈️','🧸','🌳'];
-var ALB_COL=['#FF8A8A','#A9A3FF','#FFB36B','#7BE0A0','#78BFFF','#FFE07A','#C4B0FF','#FF9ECF','#8CC8FF','#FFC27A','#B7E27A'];
+var ALB_IC=['🚗','<img src="img/dog-labrador.webp" alt="" style="height:30px;width:auto;display:block;margin:0 auto">','🦸','🦁','🐶','🐠','🦋','🚀','🍎','✈️','🧸','🌳'];
+var ALB_COL=['#FF8A8A','#8FC3FF','#A9A3FF','#FFB36B','#7BE0A0','#78BFFF','#FFE07A','#C4B0FF','#FF9ECF','#8CC8FF','#FFC27A','#B7E27A'];
 var ALB_PER=12;
 function albMine(){return S.stickers.filter(function(x,i){return ALBUM.indexOf(x)>=0&&S.stickers.indexOf(x)===i})}
 function showAlbum(sec,page){pfsExit();
@@ -6790,6 +6821,7 @@ view.addEventListener('click',function(e){
   var db=t.closest('[data-dbg]');if(db){showDraw(+db.getAttribute('data-dbg'));return}
   var pp=t.closest('[data-pic]');if(pp){showPaint(+pp.getAttribute('data-pic'));return}
   var rg=t.closest('.rg');if(rg&&S.mode==='paint'){paintFill(rg);return}
+  var dg=t.closest('.k-dog');if(dg){dogNext(dg);return}
   var mc=t.closest('.mascot');if(mc&&!t.closest('.bubble2')){mascotNext();mc.innerHTML=mascotHTML();rookieHi(mc);mascotRun();return}
   var m=t.closest('[data-mode]');if(m){sfx('pop');startGame(m.getAttribute('data-mode'));return}
   var act=t.closest('[data-act]');

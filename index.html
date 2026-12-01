@@ -1308,12 +1308,14 @@ main{background:linear-gradient(160deg,#c4d4ff,#ada5e4);border:2px solid #f4f4ff
 .k-dust{position:absolute;z-index:8;border-radius:50%;pointer-events:none;background:radial-gradient(circle,#fffffff0 0,#e8ecf8cc 55%,#ffffff00 72%)}
 .home .k-spidey{position:absolute;z-index:10;height:auto;pointer-events:none;filter:drop-shadow(0 4px 3px #0003);user-select:none;-webkit-user-drag:none}
 .home .k-spidey.landed{pointer-events:auto;cursor:pointer}
-.home .k-dog{position:absolute;z-index:8;transform:translateX(-50%);padding:0;margin:0;border:0;background:none;cursor:pointer;-webkit-tap-highlight-color:transparent;transform-origin:50% 100%}
+.home .k-dog{position:absolute;z-index:7;transform:translateX(-50%);padding:0;margin:0;border:0;background:none;cursor:pointer;-webkit-tap-highlight-color:transparent;transform-origin:50% 100%}
 .home .k-dog img{display:block;height:100%;width:auto;filter:drop-shadow(0 3px 2px #0004);pointer-events:none;animation:kdogidle 2.6s ease-in-out infinite;transform-origin:50% 100%}
 @keyframes kdogidle{0%,100%{transform:none}50%{transform:scale(1.02,.98) rotate(-1.5deg)}}
 @media (prefers-reduced-motion:reduce){.home .k-dog img{animation:none}}
 .acell img.rk.k-dogstk,.k-dogstk{width:100%!important;height:100%;max-height:clamp(84px,24vw,150px);object-fit:contain}
 .giftstage img.rk.k-dogstk{max-height:clamp(150px,40vmin,260px)}
+/* khung nhân vật rộng cả đáy khung ảnh: chỉ ảnh xe nhận chạm, để chạm được chú chó đứng dưới đường */
+.home .mascot{pointer-events:none}.home .mascot img.carimg,.home .mascot .bubble2{pointer-events:auto}
 </style>
 </head>
 <body>
@@ -4056,7 +4058,7 @@ function spideyRide(hero,car){
   }
   return {stop:stop,jump:jump,el:el};
 }
-/* chú chó cảnh sát đứng bên đường (bãi cỏ sau lề đỏ-trắng bên phải), chạm để đổi chú khác */
+/* chú chó cảnh sát đứng dưới đường (bên phải mặt đường), chạm để đổi chú khác */
 var DOGS=[['dog-labrador',[['Chào bé! Mình là cảnh sát trưởng Labrador!','vi'],['Hi! I am Sheriff Labrador!','en']]],
   ['dog-papillon',[['Xin chào! Mình là cảnh sát Papillon!','vi'],['Hello! I am Officer Papillon!','en']]],
   ['dog-dobie',[['Chào bé! Mình là cảnh sát Dobie!','vi'],['Hi! I am Officer Dobie!','en']]]];
@@ -4064,8 +4066,9 @@ function dogHTML(){var d=DOGS[(S.dogPick||0)%DOGS.length];return '<button type="
 function placeDog(){
   var hero=$('.home .hero'),b=hero&&$('.k-dog',hero);if(!b)return;
   var bw=hero.clientWidth,bh=hero.clientHeight,dw=900*Math.max(bw/900,bh/900),ox=(bw-dw)/2;
-  /* chân chó ở toạ độ ảnh (0.845, 0.662); không để tụt khỏi khung trên máy rộng */
-  var fx=ox+.845*dw,fy=Math.min(.662*dw,bh*.95),h=Math.max(64,Math.min(dw*.235,bh*.34));
+  /* chân chó đứng trên mặt đường, phía phải (toạ độ ảnh 0.895, 0.80); máy rộng thì không để tụt khỏi khung */
+  var fy=Math.min(.80*dw,bh*.93),fx=ox+.895*dw,h=Math.max(70,Math.min(dw*.27,bh*.36));
+  fx=Math.min(fx,bw-h*.28);
   b.style.height=h+'px';b.style.left=fx+'px';b.style.top=(fy-h)+'px';
 }
 function dogNext(b){

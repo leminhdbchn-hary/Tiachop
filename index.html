@@ -1317,6 +1317,46 @@ main{background:linear-gradient(160deg,#c4d4ff,#ada5e4);border:2px solid #f4f4ff
 /* khung nhân vật rộng cả đáy khung ảnh: chỉ ảnh xe nhận chạm, để chạm được chú chó đứng dưới đường */
 .home .mascot{pointer-events:none}.home .mascot img.carimg,.home .mascot .bubble2{pointer-events:auto}
 .s2dog{align-items:flex-end}.s2dog .dogimg{height:100%;width:auto;max-width:80%;object-fit:contain;filter:drop-shadow(0 10px 8px #0003)}
+
+/* ===== Bố cục máy tính bảng & laptop ===== */
+.home .k-side{display:contents}
+@media (orientation:portrait) and (min-width:700px){
+  .home .hero.k-hero-art{min-height:0;height:min(80vw,660px)}
+  .home .tiles.k-feature{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .home .tile.k-small.k-art-s{min-height:clamp(150px,24vw,220px)}
+}
+@media (orientation:landscape) and (min-width:820px) and (min-height:560px){
+  .home{--hs:min(calc(100dvh - 300px),50vw,720px);display:grid;grid-template-columns:var(--hs) minmax(0,1fr);column-gap:18px;row-gap:14px;align-items:start}
+  .home>.hero,.home>.hero.k-hero-art{grid-column:1;grid-row:1;position:sticky;top:0;width:var(--hs);height:var(--hs);min-height:0}
+  .home>.k-side{display:flex;flex-direction:column;gap:14px;grid-column:2;grid-row:1;min-width:0}
+  .home>.k-nav,.home>.vnote{grid-column:1/-1}
+  .home .k-side .tiles.k-feature{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .home .k-side .tiles{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .home .k-side .tile.k-small.k-art-s{min-height:clamp(140px,15vw,200px)}
+  .home .k-side .k-feature-tile .tlabel b,.home .k-side .tile.k-small .tlabel b{font-size:clamp(17px,1.9vw,26px)}
+  .home .k-side .tile.k-small .tlabel i{font-size:clamp(11px,1.1vw,14px)}
+  .k-nav button{font-size:clamp(12px,1.3vw,16px)}
+  .k-nav button span img{height:clamp(34px,6vh,52px)}
+}
+/* màn chơi trên máy lớn: ô đáp án và hình đếm to hơn */
+@media (orientation:portrait) and (min-width:700px) and (min-height:900px){
+  .opts{gap:20px}
+  .opts.n3 .opt{height:clamp(190px,27vh,340px)}
+  .opts.n2 .opt{height:clamp(220px,32vh,380px)}
+  .stage:has(.visual:not(:empty)) .opts.n3 .opt{height:clamp(160px,21vh,270px)}
+  .stage:has(.visual:not(:empty)) .opts.n2 .opt{height:clamp(180px,25vh,300px)}
+}
+@media (min-width:700px) and (min-height:700px){
+  .item{font-size:clamp(60px,13vmin,130px)}
+  .item svg,.item img.rk{width:clamp(110px,17vmin,190px)}
+  .items{max-width:900px}
+}
+/* phòng trưng bày trên màn ngang: hai bên là nền mờ thay vì khoảng trống */
+@media (min-aspect-ratio:12/10){
+  .show2d{position:relative;isolation:isolate}
+  .show2d::before{content:"";position:absolute;inset:-6px;z-index:-1;background:url(img/ui-showbg.webp) center 70%/cover no-repeat;filter:blur(14px) saturate(1.15);opacity:.6;border-radius:28px;pointer-events:none}
+  .s2stage{height:min(calc(100dvh - 230px),720px)}
+}
 </style>
 </head>
 <body>
@@ -4229,10 +4269,10 @@ function showHome(){pfsExit();
     +'<div class="hero"><img class="k-blimp" alt="" hidden draggable="false"><div class="sign"><img class="k-logo" alt="" hidden draggable="false"><div class="st1">'+(S.lang==='en'?'Lightning':'Tia Chớp')+'</div><div class="st2">'+(S.lang==='en'?'Car Kingdom':'Vương Quốc Xe Cộ')+'</div>'
     +'<div class="sign-p">'+(S.lang==='en'?'Learn – Explore – Play in the world of cars!':'Học – Khám phá – Vui chơi cùng thế giới xe diệu kỳ!')+'</div></div>'
     +'<div class="mascot">'+mascotHTML()+'</div>'+dogHTML()+'</div>'
-    + '<div class="tiles k-feature">'+featured.map(function(t){return tile(t,true)}).join('')+'</div>'
+    + '<div class="k-side"><div class="tiles k-feature">'+featured.map(function(t){return tile(t,true)}).join('')+'</div>'
     +'<h3 class="k-feature-title" id="kingdomAll">'+(S.lang==='en'?'Explore all adventures':'Khám phá mọi khu vực')+'</h3>'
     +'<button class="albumbar" data-act="album"><span class="ab-i"><img src="img/ui-album.webp" alt=""></span><span class="ab-t">Album sticker của bé<i>My sticker book</i></span><span class="ab-n">'+owned+'/'+ALBUM.length+'</span></button>'
-    +tiles
+    +tiles+'</div>'
     +'<nav class="k-nav" aria-label="Điều hướng"><button data-act="home"><span><img src="img/nav-home.webp" alt="" draggable="false"></span>'+ (S.lang==='en'?'Home':'Trang chủ')+'</button><button data-mode="mix"><span><img src="img/nav-game.webp" alt="" draggable="false"></span>'+(S.lang==='en'?'Play':'Trò chơi')+'</button><button data-act="kingdomExplore"><span><img src="img/nav-map.webp" alt="" draggable="false"></span>'+(S.lang==='en'?'Explore':'Khám phá')+'</button><button data-act="album"><span><img src="img/nav-trophy.webp" alt="" draggable="false"></span>'+(S.lang==='en'?'Rewards':'Thành tích')+'</button><button data-mode="drive"><span><img src="img/nav-garage.webp" alt="" draggable="false"></span>'+(S.lang==='en'?'Garage':'Gara của bé')+'</button></nav>'
     +'<p class="vnote" id="voiceNote" hidden>Nếu máy không đọc được tiếng Việt, ba mẹ hãy cài giọng đọc tiếng Việt trong phần cài đặt của thiết bị.</p>'
     +'</section>';

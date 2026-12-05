@@ -1456,6 +1456,36 @@ main{background:linear-gradient(160deg,#c4d4ff,#ada5e4);border:2px solid #f4f4ff
   #app .k-hello img{width:30px;height:30px}
   #app .k-hello small{font-size:10px}#app .k-hello b{font-size:15px}
 }
+
+/* ===== Gắp xe ===== */
+.stage.tkg:has(.grabb){display:flex;flex-direction:column}
+.stage.tkg:has(.grabb) .tknext{position:absolute;left:0;right:0;bottom:8px;z-index:20;pointer-events:none}.stage.tkg:has(.grabb) .tknext .next{pointer-events:auto}
+.stage.tkg:has(.grabb){position:relative}
+.tkbody.grabb{display:flex;align-items:flex-start;justify-content:center;flex:none;min-height:0;padding:0;margin-top:4px}
+.gr-scene{position:relative;overflow:hidden;border-radius:24px;border:4px solid #fff;box-shadow:0 6px 0 #c08a3e,0 12px 24px #0003;touch-action:manipulation;cursor:pointer;-webkit-user-select:none;user-select:none}
+.gr-sky{position:absolute;inset:0 0 62% 0;background:linear-gradient(#8fd3ff,#d8f1ff)}
+.gr-ground{position:absolute;inset:38% 0 0 0;background:radial-gradient(circle at 20% 30%,#0000 0 6px,#0000 7px),repeating-linear-gradient(0deg,#0000 0 38px,#00000010 38px 40px),linear-gradient(#c9935a,#a8713f 45%,#8a5a31);border-top:6px solid #7dc75a}
+.gr-crane{position:absolute;left:50%;top:2%;width:22%;height:19%;transform:translateX(-50%);z-index:4}
+.gr-cab{position:absolute;inset:0 8% 20% 8%;background:linear-gradient(#ffd54a,#f5a623);border:3px solid #b9771a;border-radius:18px 18px 10px 10px;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 0 #b9771a}
+.gr-cab img{height:78%;width:auto;border-radius:50%;border:3px solid #fff;background:#bfe6ff}
+.gr-arm{position:absolute;left:30%;right:30%;bottom:0;height:24%;background:repeating-linear-gradient(45deg,#ffd54a 0 8px,#333 8px 14px);border-radius:4px}
+.gr-rope{position:absolute;inset:0;width:100%;height:100%;z-index:3;pointer-events:none;overflow:visible}
+.gr-rope line{stroke:#4b5160;stroke-width:3.5;stroke-linecap:round}
+.gr-hook{position:absolute;left:0;top:0;z-index:5;pointer-events:none;transform-origin:50% 20%}
+.gr-hook svg{width:100%;height:100%;display:block}
+.gr-it{position:absolute;left:0;top:0;z-index:2;display:flex;align-items:center;justify-content:center;pointer-events:none;transition:opacity .4s,scale .4s}
+.gr-it img{width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 3px 2px #0005)}
+.gr-it span{line-height:1;filter:drop-shadow(0 2px 2px #0004)}
+.gr-it.held{z-index:6}
+.gr-it.got{opacity:0;scale:1.4}
+.gr-goal{position:absolute;left:2%;top:24%;display:flex;gap:4px;z-index:6;background:#ffffffd9;border-radius:14px;padding:4px 6px;box-shadow:0 3px 8px #0002}
+.gr-goal i{width:var(--gs,34px);height:calc(var(--gs,34px)*.74);border:2px dashed #b9c2dd;border-radius:9px;display:flex;align-items:center;justify-content:center}
+.gr-goal i.on{border:2px solid #2fbf5b;background:#eafbef}
+.gr-goal i img{width:100%;height:100%;object-fit:contain}
+.gr-tip{position:absolute;left:50%;bottom:4%;transform:translateX(-50%);z-index:6;background:#fff;border-radius:999px;padding:6px 16px;font-weight:800;color:#25306b;box-shadow:0 3px 8px #0003;transition:opacity .3s;pointer-events:none;white-space:nowrap;font-size:clamp(14px,3.4vmin,20px)}
+.gr-tip.pulse{animation:grpulse 1s ease-in-out infinite}
+@keyframes grpulse{50%{transform:translateX(-50%) scale(1.12)}}
+@media (prefers-reduced-motion:reduce){.gr-tip.pulse{animation:none}}
 </style>
 </head>
 <body>
@@ -4048,10 +4078,11 @@ var TOPICS=[
  {id:'room',glyph:'🏠',vi:'Các phòng trong nhà',en:'Rooms at home',c:'#9FD8FF',d:'#4A9BDB'},
  {id:'school',glyph:'🏫',vi:'Trường học',en:'School',c:'#B7E27A',d:'#78AA2B'},
  {id:'job',glyph:'👩‍⚕️👨‍🚒',vi:'Nghề nghiệp',en:'Jobs',c:'#F5A3E0',d:'#C45FAA'},
+ {id:'grab',glyph:'🏗️🚗',vi:'Gắp xe',en:'Car claw',c:'#FFC46B',d:'#E08A1F'},
  {id:'mix',glyph:'🎲',vi:'Chơi ngẫu nhiên',en:'Surprise me!',c:'#FFAE70',d:'#D97A2B'}];
 var TOPIC_GROUPS=[
  {vi:'📚 Học chữ và số',en:'Letters &amp; numbers',ids:['num','abc','let','spell','trace','eng','col','cmp']},
- {vi:'🎮 Vui chơi',en:'Play',ids:['drive','paint','think','diff','song','mat','mix']},
+ {vi:'🎮 Vui chơi',en:'Play',ids:['grab','drive','paint','think','diff','song','mat','mix']},
  {vi:'🌍 Khám phá thế giới',en:'Explore the world',ids:['veh','ani','food','body','emo','obj','room','school','job']}];
 var PALS=[['#2F7BFF','#E4F1FF'],['#E5A400','#FFF5D1'],['#E5568A','#FFE8F0'],['#2FA84F','#E3F7E6'],['#8E4DFF','#EEE6FF'],['#F57C1F','#FFEBD9']];
 
@@ -4117,7 +4148,7 @@ var KART={
  eng:{bg:kUrl('1795774142','35d44aa4-a63d-4d08-a5a2-9714a029b7a1',640),ch:kUrl('1795777179','dda6acc0-84c4-4c8d-b5b6-8d6b930d9034',560),pos:'12% 80%',size:'165%'}
 };
 var KBGS={road:kUrl('1795774144','22736ac2-c340-47cb-b6f2-e14540610a08',480),meadow:kUrl('1795774142','35d44aa4-a63d-4d08-a5a2-9714a029b7a1',480),rainbow:kUrl('1795774142','b97400b9-7f66-44bf-8875-66b24729b1f9',480),pink:kUrl('1795776874','anh_nen_cau_vong',480),podium:kUrl('1795774145','ac624a48-28dd-4ec7-863e-61d711dd7d24',480)};
-var KSMALL={drive:'road',veh:'road',job:'road',obj:'pink',room:'pink',school:'meadow',ani:'meadow',food:'meadow',body:'meadow',paint:'rainbow',col:'rainbow',song:'rainbow',trace:'rainbow',emo:'pink',let:'pink',spell:'pink',abc:'pink',eng:'meadow',num:'podium',cmp:'podium',mat:'podium',think:'podium',diff:'podium',mix:'rainbow'};
+var KSMALL={grab:'road',drive:'road',veh:'road',job:'road',obj:'pink',room:'pink',school:'meadow',ani:'meadow',food:'meadow',body:'meadow',paint:'rainbow',col:'rainbow',song:'rainbow',trace:'rainbow',emo:'pink',let:'pink',spell:'pink',abc:'pink',eng:'meadow',num:'podium',cmp:'podium',mat:'podium',think:'podium',diff:'podium',mix:'rainbow'};
 var KLAB={veh:['Xe cộ','Vehicles','#3a86e8'],ani:['Con vật','Animals','#3db04d'],col:['Màu sắc','Colors','#8a4be0'],num:['Đếm số','Numbers','#f2791f'],emo:['Cảm xúc','Feelings','#e5457f'],eng:['Tiếng Anh','English','#2f6fd6']};
 var KLOGO=KCDN+'f_auto,q_auto,w_800/v1795777822/Anh_vuong_quoc_xe_co.png';
 var KBLIMP=KCDN+'f_auto,q_auto,w_360/v1795778591/a37cf95c-0f50-417b-81cd-de60fb122918.png';
@@ -4511,7 +4542,7 @@ function startGame(mode){pfsExit();
   if(mode==='paint'){ensureAC();showPaintMenu();return}
   if(mode==='think'){ensureAC();showThinkMenu();return}
   if(mode==='abc'){ensureAC();showAbc(0);return}
-  if(mode==='diff'||mode==='spell'){ensureAC();S.homeTk=mode;tkStart(mode);return}
+  if(mode==='diff'||mode==='spell'||mode==='grab'){ensureAC();S.homeTk=mode;tkStart(mode);return}
   if(mode==='trace'){ensureAC();showTraceMenu();return}
   if(mode==='song'){ensureAC();showSongMenu();return}
   S.mode=mode;S.round=0;S.total=totalFor(mode);S.lastTopic=null;S.used={};S.usedQ={};S.usedA={};S.lastFn=null;S.car=rand(2)?'chop':pick(CAR_W);
@@ -5786,6 +5817,7 @@ function paintDone(){pfsExit();
    ===================================================================== */
 var TK=null;
 var TKGAMES=[
+ ['grab','🏗️','Gắp xe','Car claw','Canh đúng lúc để gắp'],
  ['mem','🃏','Tìm cặp giống nhau','Find the pairs','Luyện trí nhớ'],
  ['maze','🌀','Mê cung','Maze','Lập kế hoạch tìm đường'],
  ['ord','🔢','Xếp thứ tự','Put in order','Trước, sau, bé, lớn'],
@@ -5801,13 +5833,13 @@ function showThinkMenu(){pfsExit();
 function tkStart(kind){
   stopSpeech();ensureAC();
   S.mode='think';S.cur=null;
-  TK={kind:kind,round:0,total:kind==='mem'||kind==='puz'||kind==='diff'?2:3,ok:0,gen:0};
+  TK={kind:kind,round:0,total:kind==='mem'||kind==='puz'||kind==='diff'||kind==='grab'?2:3,ok:0,gen:0};
   tkRound();
 }
 function tkAlive(tk,g){return TK===tk&&S.mode==='think'&&(g===undefined||tk.gen===g)}
 function tkRound(){
   var tk=TK;if(!tk)return;tk.gen++;clearTimeout(tk.t);clearTimeout(tk.h);
-  ({mem:tkMem,maze:tkMaze,ord:tkOrd,sort:tkSort,puz:tkPuz,diff:tkDiff,spell:tkSpell})[tk.kind]();
+  ({mem:tkMem,maze:tkMaze,ord:tkOrd,sort:tkSort,puz:tkPuz,diff:tkDiff,spell:tkSpell,grab:tkGrab})[tk.kind]();
 }
 /* khung chung: thẻ câu hỏi + vùng chơi */
 function tkShell(vi,en,body,cls){
@@ -5853,6 +5885,96 @@ function tkEnd(){
 function tkFit(el,ar){/* đặt khung đúng tỉ lệ ar vừa vùng chơi */
   var b=$('#tkbody');if(!b||!el)return;var cs=getComputedStyle(b),bw=b.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight),bh=b.clientHeight-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom);
   var w=Math.min(bw,bh*ar);if(!(w>40))w=Math.min(bw,320);el.style.width=w+'px';el.style.height=(w/ar)+'px';
+}
+
+/* ---------- GẮP XE (kiểu đào vàng): bé lái cần cẩu, móc đung đưa, chạm để thả móc.
+   Ô tô = "vàng" (cần gắp đủ), phụ tùng = "đá" (nặng, kéo chậm), hộp quà = thưởng sao ---------- */
+var GRAB_PARTS=[
+  {e:'🛞',vi:'bánh xe',en:'wheel',sz:.11,sp:.42},
+  {e:'🔩',vi:'con ốc',en:'bolt',sz:.075,sp:1.15},
+  {e:'🔧',vi:'cờ lê',en:'wrench',sz:.085,sp:.95},
+  {e:'🔋',vi:'bình ắc quy',en:'battery',sz:.095,sp:.55},
+  {e:'⚙️',vi:'bánh răng',en:'gear',sz:.085,sp:.8},
+  {e:'🪫',vi:'pin hết điện',en:'empty battery',sz:.08,sp:.7}];
+function tkGrab(){
+  var tk=TK,lv=effLevel('t_grab'),goal=[3,4,5][lv-1],nParts=[3,5,6][lv-1],g=tk.gen;
+  var pool=shuffle(Object.keys(CARS).filter(function(k){return CARS[k].img})).slice(0,goal+1);
+  var body='<div class="gr-scene" id="grs"><div class="gr-sky"></div><div class="gr-ground"></div>'
+    +'<div class="gr-crane" id="grc"><div class="gr-cab"><img src="img/avatar.webp" alt="" draggable="false"></div><div class="gr-arm"></div></div>'
+    +'<svg class="gr-rope" id="grr"><line id="grl" x1="0" y1="0" x2="0" y2="0"/></svg>'
+    +'<div class="gr-hook" id="grh"><svg viewBox="0 0 40 40"><path d="M20 2v10M8 30c0-10 4-16 12-18 8 2 12 8 12 18" fill="none" stroke="#5b6275" stroke-width="5" stroke-linecap="round"/><circle cx="20" cy="12" r="5" fill="#ffc93c" stroke="#5b6275" stroke-width="3"/></svg></div>'
+    +'<div class="gr-goal" id="grg"></div><div class="gr-tip" id="grt">👆 Chạm để thả móc</div></div>';
+  tkShell('Chạm để thả móc, gắp đủ '+goal+' chiếc ô tô nhé!','Tap to drop the claw and grab '+goal+' cars!',body,'grabb');
+  var sc=$('#grs'),hook=$('#grh'),line=$('#grl'),gl=$('#grg'),tip=$('#grt'),W=0,H=0,items=[],got=0,parts=0;
+  for(var i=0;i<goal;i++)gl.insertAdjacentHTML('beforeend','<i></i>');
+  function size(){
+    var b=$('#tkbody');if(!b)return;
+    var bw=b.clientWidth,top=b.getBoundingClientRect().top,vb=Math.min(window.innerHeight,view.getBoundingClientRect().bottom),bh=Math.max(200,vb-top-16);
+    var ar=Math.max(.8,Math.min(1.7,bw/bh));W=Math.min(bw,bh*ar);H=W/ar;sc.style.width=W+'px';sc.style.height=H+'px';sc.style.setProperty('--gs',Math.max(22,Math.min(46,W*.07))+'px');
+  }
+  size();
+  /* rải đồ vật ở nửa dưới, không chồng lên nhau */
+  function place(list){
+    var out=[];list.forEach(function(it){
+      var r=it.sz*W/2,tries=0,x,y,ok;
+      do{x=r+Math.random()*(W-2*r);y=H*.45+r+Math.random()*(H*.55-2*r-H*.04);ok=out.every(function(o){return Math.hypot(o.x-x,o.y-y)>o.r+r+6});tries++}while(!ok&&tries<80);
+      it.x=x;it.y=y;it.r=r;out.push(it);
+    });return out;
+  }
+  var list=pool.map(function(k){var c=CARS[k];return {car:k,vi:c.vi,en:c.en,name:c.name,sz:.17,sp:.62}});
+  shuffle(GRAB_PARTS).slice(0,nParts).forEach(function(p){list.push({e:p.e,vi:p.vi,en:p.en,sz:p.sz,sp:p.sp})});
+  if(lv>1)list.push({e:'🎁',vi:'hộp quà',en:'gift box',sz:.08,sp:1,gift:1});
+  items=place(list);
+  items.forEach(function(it){
+    var el=document.createElement('div');el.className='gr-it'+(it.car?' car':'');
+    el.innerHTML=it.car?'<img src="'+CARS[it.car].img+'" alt="" draggable="false">':'<span>'+it.e+'</span>';
+    el.style.width=(it.r*2)+'px';el.style.height=(it.r*2)+'px';if(!it.car)el.style.fontSize=(it.r*1.6)+'px';
+    sc.appendChild(el);it.el=el;
+  });
+  function draw(it){it.el.style.transform='translate('+(it.x-it.r)+'px,'+(it.y-it.r)+'px)'}
+  items.forEach(draw);
+  /* trạng thái móc */
+  var st='swing',t0=performance.now(),ang=0,L0=0,L=0,carry=null,last=t0,phase=0;
+  function piv(){return {x:W/2,y:H*.2}}
+  function onTap(e){
+    if(e&&e.target&&e.target.closest&&e.target.closest('button'))return;
+    if(st!=='swing'||tk.done||!tkAlive(tk,g))return;
+    st='out';tip.style.opacity=0;sfx('pop');
+  }
+  sc.addEventListener('pointerdown',onTap);
+  function hit(hx,hy){for(var i=0;i<items.length;i++){var it=items[i];if(!it.gone&&Math.hypot(it.x-hx,it.y-hy)<it.r*.9+W*.02)return it}return null}
+  function collect(it){
+    it.gone=1;it.el.classList.add('got');setTimeout(function(){it.el.remove()},450);
+    if(it.car){got++;var dot=gl.children[got-1];if(dot){dot.innerHTML='<img src="'+CARS[it.car].img+'" alt="">';dot.classList.add('on')}
+      sfx('honk');okStar();speakNow([[it.vi,'vi'],[it.en,'en']]);
+      if(got>=goal){st='done';setTimeout(function(){if(tkAlive(tk,g))tkWin({vi:'Bé gắp được hết ô tô rồi!',en:'You grabbed all the cars!'},parts<=2)},700);return}
+    }else if(it.gift){sfx('star');S.stars=(S.stars||0)+1;save();speakNow([['Hộp quà! Thêm một ngôi sao!','vi'],['A gift! One more star!','en']])}
+    else{parts++;sfx('pop');speakNow([[it.vi,'vi'],[it.en,'en']])}
+    /* hết ô tô trên bãi mà chưa đủ: thả thêm xe mới */
+    if(!items.some(function(x){return x.car&&!x.gone})&&got<goal){var k=pick(Object.keys(CARS).filter(function(k){return CARS[k].img}));var nw=place([{car:k,vi:CARS[k].vi,en:CARS[k].en,sz:.17,sp:.62}])[0];
+      var el=document.createElement('div');el.className='gr-it car';el.innerHTML='<img src="'+CARS[k].img+'" alt="" draggable="false">';el.style.width=el.style.height=(nw.r*2)+'px';sc.appendChild(el);nw.el=el;items.push(nw);draw(nw)}
+  }
+  function frame(now){
+    if(!tkAlive(tk,g)||!document.body.contains(sc))return;
+    var dt=Math.min(.05,(now-last)/1000);last=now;
+    var P=piv();L0=H*.07;
+    if(st==='swing'){phase+=dt*(1.25+.25*lv);ang=Math.sin(phase)*1.15;L=L0}
+    else if(st==='out'){L+=W*.95*dt;var hx=P.x+Math.sin(ang)*L,hy=P.y+Math.cos(ang)*L,it=hit(hx,hy);
+      if(it){carry=it;st='in';it.el.classList.add('held')}
+      else if(hx<0||hx>W||hy>H){st='in'}}
+    else if(st==='in'){L-=W*(carry?carry.sp:1.4)*.8*dt;if(L<=L0){L=L0;if(carry){var c=carry;carry=null;collect(c)}if(st!=='done')st='swing'}}
+    var hx2=P.x+Math.sin(ang)*L,hy2=P.y+Math.cos(ang)*L;
+    line.setAttribute('x1',P.x);line.setAttribute('y1',P.y);line.setAttribute('x2',hx2);line.setAttribute('y2',hy2);
+    var hs=W*.075;hook.style.width=hs+'px';hook.style.height=hs+'px';
+    hook.style.transform='translate('+(hx2-hs/2)+'px,'+(hy2-hs*.2)+'px) rotate('+(-ang*57.3)+'deg)';
+    if(carry){carry.x=hx2;carry.y=hy2+hs*.55+carry.r*.6;draw(carry)}
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+  function onKey(e){if(e.code==='Space'||e.key==='Enter'){if(!tkAlive(tk,g)){window.removeEventListener('keydown',onKey);return}e.preventDefault();onTap()}}
+  window.addEventListener('keydown',onKey);
+  window.addEventListener('resize',function rs(){if(!tkAlive(tk,g)){window.removeEventListener('resize',rs);return}var ow=W,oh=H;size();var kx=W/ow,ky=H/oh;items.forEach(function(it){it.x*=kx;it.y*=ky;it.r*=kx;if(it.el&&!it.gone){it.el.style.width=it.el.style.height=(it.r*2)+'px';if(!it.car)it.el.style.fontSize=(it.r*1.6)+'px';draw(it)}})});
+  setTimeout(function(){if(tkAlive(tk,g)&&st==='swing'&&!got)tip.classList.add('pulse')},4000);
 }
 /* ---------- 1. TÌM CẶP ---------- */
 var TKMEM=['🚗','🚒','🚓','🚑','🚌','🐶','🐱','🐘','🐰','🍎','🍌','🍓','⭐','🌈','🐟','🦆','🚀','🎈'];
